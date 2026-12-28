@@ -16,6 +16,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #obj{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;max-width:60%;background:rgba(0,0,0,.45);border-radius:12px;padding:6px 12px;font-size:15px;pointer-events:none;font-family:"Trebuchet MS",sans-serif}
 .tb{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;display:flex;gap:6px}
 .tb button{width:44px;height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);font-size:20px;display:grid;place-items:center}
+#grab button{position:fixed;bottom:calc(22% + 78px);width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);font-size:34px;touch-action:none;display:grid;place-items:center}
+#grab button.on{background:rgba(255,148,192,.55);border-color:#fff}
+#gL{left:calc(18% - 38px)}#gR{right:calc(18% - 38px)}
 #nar{position:fixed;left:50%;bottom:30%;transform:translateX(-50%);width:min(640px,90%);text-align:center;font-size:clamp(18px,4.4vw,26px);font-style:italic;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .8s;pointer-events:none}
 #nar.on{opacity:1}
 #card{position:fixed;inset:0;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 1.2s;pointer-events:none;text-align:center;padding:20px}
@@ -37,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <canvas id="gl"></canvas><canvas id="ui"></canvas>
 <div id="white"></div>
-<div id="hud" class="hide"><div id="obj"></div><div class="tb"><button id="bCam" aria-label="Câmera em terceira pessoa" aria-pressed="false">📷</button><button id="bSnd" aria-label="Som" aria-pressed="true">🔊</button><button id="bHome" aria-label="Voltar ao menu">🏠</button></div></div>
+<div id="hud" class="hide"><div id="obj"></div><div class="tb"><button id="bCam" aria-label="Câmera em terceira pessoa" aria-pressed="false">📷</button><button id="bSnd" aria-label="Som" aria-pressed="true">🔊</button><button id="bHome" aria-label="Voltar ao menu">🏠</button></div><div id="grab"><button id="gL" aria-label="Agarrar com a mão esquerda">✊</button><button id="gR" aria-label="Agarrar com a mão direita">✊</button></div></div>
 <div id="wh"></div>
 <div id="nar" role="status"></div>
 <div id="card"><div><b id="cardN"></b><span id="cardT"></span></div></div>
@@ -46,7 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <p>Uma história curta em 7 capítulos. A cada acontecimento, o mundo do Silly Monke fica um pouco mais cinza.</p>
  <button class="big" id="play">Começar a história</button>
  <button class="big hide" id="cont"></button>
- <p class="small">✋ Celular: o joystick da esquerda mexe a mão esquerda e o da direita, a mão direita. Empurre o chão pra andar e as paredes pra escalar. Arraste a parte de cima da tela pra olhar.<br>⌨️ PC: WASD e setas mexem as mãos, mouse olha, Q/E giram.</p>
+ <p class="small">✋ Celular: o joystick da esquerda mexe a mão esquerda e o da direita, a mão direita. Empurre o chão pra andar e as paredes pra escalar. Arraste a parte de cima da tela pra olhar.<br>✊ Segure o botão de agarrar e a mão gruda no que encostar. Puxe o joystick pra baixo pra subir.<br>⌨️ PC: WASD e setas mexem as mãos, mouse olha, Q/E giram, F e L (ou Espaço) agarram.</p>
  <p class="small warn">⚠️ História triste, com solidão e tristeza.</p>
 </div></div>
 <div id="end" class="hide"><div class="mc">
@@ -161,23 +164,24 @@ function kv(u,d,l,r){const x=(keys[r]?1:0)-(keys[l]?1:0),y=(keys[d]?1:0)-(keys[u
 /* ---------- física do macaco (braços) ---------- */
 const me={pos:new V(0,1,0),vel:new V(),hands:[new V(),new V()],hv:[new V(),new V()]};
 const H2=[{t:{x:0,y:0},a:null,n:null,pw:new V()},{t:{x:0,y:0},a:null,n:null,pw:new V()}];
-let hist=[],held=false,floorPush=false,clock=0,grounded=false;
+let hist=[],held=false,floorPush=false,clock=0,grounded=false;const GB=[0,0];const gripOn=i=>GB[i]||keys.Space||keys[i?'KeyL':'KeyF'];
 function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
  const kin=[kv('KeyW','KeyS','KeyA','KeyD'),kv('ArrowUp','ArrowDown','ArrowLeft','ArrowRight')],T=[],D=[];
  for(let i=0;i<2;i++){const h=H2[i],src=kin[i]||joy[i],k=Math.min(1,dt*30);h.t.x+=(src.x-h.t.x)*k;h.t.y+=(src.y-h.t.y)*k;T[i]=shoulder(i,B).add(handOff(h.t,i,B));D[i]=T[i].clone().sub(h.pw);h.pw.copy(T[i])}
  for(let i=0;i<2;i++){const h=H2[i];if(!h.a)continue;const far=h.a.distanceTo(e.pos.clone().add(shoulder(i,B)))>L*1.65;
   const fl=h.n.y>0.6;if(fl){const ps=Math.max(0,-D[i].dot(B.f),-D[i].dot(h.n))/dt;h.push=h.push==null?ps:h.push*0.8+ps*0.2;h.age=(h.age||0)+dt;floorPush=true}
+  if(h.grip&&gripOn(i))continue;if(h.grip&&!gripOn(i)){h.a=null;h.grip=false;continue}
   if(D[i].dot(h.n)>0.0025||D[i].dot(B.f)>0.0025||far||(fl&&((h.age>0.05&&h.push<0.45)||h.age>0.45)))h.a=null}
  const an=H2.filter(h=>h.a).length,g0=gAt(e.pos);
- if(an){const t=new V();H2.forEach((h,i)=>{if(h.a)t.add(h.a.clone().sub(T[i]))});t.divideScalar(an);e.pos.lerp(t,0.85);const rv=e.pos.clone().sub(prev).divideScalar(dt);e.vel.lerp(rv,0.6);
+ if(an){const t=new V();H2.forEach((h,i)=>{if(h.a)t.add(h.a.clone().sub(T[i]))});t.divideScalar(an);const dd=t.sub(e.pos).multiplyScalar(0.85);H2.forEach(h=>{if(h.a&&Math.abs(h.n.y)<0.6){const k=dd.dot(h.n);if(k<0)dd.addScaledVector(h.n,-k)}});e.pos.add(dd);const rv=e.pos.clone().sub(prev).divideScalar(dt);e.vel.lerp(rv,0.6);
   hist.push({t:clock,v:e.vel.clone()});while(hist.length&&clock-hist[0].t>0.14)hist.shift();held=true}
  else{if(held){held=false;let m=null;for(const q of hist)if(!m||q.v.lengthSq()>m.v.lengthSq())m=q;if(m)e.vel.copy(m.v).multiplyScalar(floorPush?1.5:1.15);hist=[];floorPush=false}
   e.vel.y-=g0*dt;e.vel.multiplyScalar(1-0.02*dt);e.pos.addScaledVector(e.vel,dt)}
  const cap=g0<2?8:11;if(e.vel.length()>cap)e.vel.setLength(cap);
  const g=resolve(e.pos,e.vel);grounded=!!g;if(g&&!an){const k=Math.pow(0.3,dt);e.vel.x*=k;e.vel.z*=k}
- for(let i=0;i<2;i++){const h=H2[i],old=e.hands[i].clone();if(h.a){e.hands[i].copy(h.a)}else{const p=e.pos.clone().add(T[i]),s=handHit(e.pos.clone().add(shoulder(i,B)),p);
-  const grab=s&&D[i].dot(B.f)<=0.0025&&D[i].dot(s.n)<=0.0025&&(s.n.y<=0.6||D[i].dot(B.f)<-0.8*dt||D[i].dot(s.n)<-0.8*dt);
-  if(grab){h.a=s.pt;h.n=s.n;h.push=null;h.age=0;e.hands[i].copy(s.pt);if(clock-(h.snd||0)>0.12){h.snd=clock;tapSnd(e.vel.length())}}else e.hands[i].copy(s?s.pt:p)}
+ for(let i=0;i<2;i++){const h=H2[i],old=e.hands[i].clone();if(h.a){e.hands[i].copy(h.a)}else{const p=e.pos.clone().add(T[i]),sh=e.pos.clone().add(shoulder(i,B)),gp=gripOn(i);let s=handHit(sh,p);if(!s&&gp)s=handHit(sh,sh.clone().lerp(p,1.4));
+  const grab=s&&gp&&s.n.y>-0.6||s&&D[i].dot(B.f)<=0.0025&&D[i].dot(s.n)<=0.0025&&(s.n.y<=0.6||D[i].dot(B.f)<-0.8*dt||D[i].dot(s.n)<-0.8*dt);
+  if(grab){h.a=s.pt;h.n=s.n;h.push=null;h.age=0;h.grip=gp;e.hands[i].copy(s.pt);if(clock-(h.snd||0)>0.12){h.snd=clock;tapSnd(e.vel.length())}}else e.hands[i].copy(s?s.pt:p)}
   e.hv[i].copy(e.hands[i]).sub(old).divideScalar(dt)}
  if(e.pos.y<KILLY)WD.fall()}
 function resetHands(){H2.forEach(h=>{h.a=null});held=false;hist=[];const B=basis(yaw);for(let i=0;i<2;i++){H2[i].pw.copy(shoulder(i,B).add(handOff({x:0,y:0},i,B)));me.hands[i].copy(me.pos).add(H2[i].pw)}}
@@ -246,7 +250,7 @@ function flower(p,dead){const g=new THREE.Group(),pot=new THREE.Mesh(new THREE.C
  g.position.copy(p);WG.add(g);return g}
 function fence(x0,z0,x1,z1){const n=Math.round(Math.hypot(x1-x0,z1-z0)/1.2);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;addBox(x-0.08,0,z-0.08,x+0.08,1,z+0.08,L_('#fff'),true)}
  const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(x1-x0,z1-z0),0.1,0.06),L_('#fff'));m.position.set((x0+x1)/2,0.75,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);WG.add(m)}
-function tree(x,z,h,climb){addBox(x-0.5,0,z-0.5,x+0.5,h,z+0.5,L_('#6b4426'));if(climb){const br=[[2.2,1,0],[4,0,-1],[5.8,-1,0],[7.6,0,1]];for(const [y,dx,dz] of br){const a=x+(dx?dx*0.5:-0.45),b=x+(dx?dx*2.5:0.45),c=z+(dz?dz*0.5:-0.45),d=z+(dz?dz*2.5:0.45);addBox(Math.min(a,b),y,Math.min(c,d),Math.max(a,b),y+0.35,Math.max(c,d),L_('#6b4426'))}}
+function tree(x,z,h,climb){addBox(x-0.5,0,z-0.5,x+0.5,h,z+0.5,L_('#6b4426'));if(climb){const br=[[2.2,1,0],[4,0,-1],[5.8,-1,0],[7.6,1,0]];for(const [y,dx,dz] of br){const a=x+(dx?dx*0.5:-0.45),b=x+(dx?dx*2.5:0.45),c=z+(dz?dz*0.5:-0.45),d=z+(dz?dz*2.5:0.45);addBox(Math.min(a,b),y,Math.min(c,d),Math.max(a,b),y+0.35,Math.max(c,d),L_('#6b4426'))}}
  for(let k=0;k<5;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6+hash(x,k,1)*0.8,0),L_('#3f9a3c',{flatShading:true}));l.position.set(x+(hash(k,x,2)-0.5)*2.4,h+0.9+hash(z,k,3)*1.2,z+(hash(k,z,4)-0.5)*2.4);WG.add(l)}}
 function bench(x,z,ry){const g=new THREE.Group(),s=new THREE.Mesh(new THREE.BoxGeometry(2,0.12,0.6),woodM);s.position.y=0.5;g.add(s);const b=new THREE.Mesh(new THREE.BoxGeometry(2,0.5,0.1),woodM);b.position.set(0,0.8,-0.28);g.add(b);g.position.set(x,0,z);g.rotation.y=ry||0;WG.add(g);addBox(x-1,0,z-0.3,x+1,0.56,z+0.3,null)}
 // chuva
@@ -278,7 +282,7 @@ const CHAPS=[
  {n:'O vento',build(){setLook('#b8c4d0',[25,80],0.82,0.8,0.55);garden();flower(new V(2,0,-2.4));this.bal=balloon();this.bo=null;place(0,1,2,Math.PI);this.bal.pos.copy(me.pos).add(new V(0,1.6,0));this.bal.anchor=me.hands[0];
    after(3,()=>{noise(2.2,400,0.5,0.25);nar('Um vento forte começou a soprar…',3);this.bal.anchor=null;this.s0=this.bal.pos.clone();this.fly=0})},
   steps:[{t:'',f(){return CH.fly!=null&&CH.fly>5}},
-   {t:'🌳 O vento levou o balão! Escale a árvore pra pegar',f(){if(touch(CH.bal.pos,0.75)){CH.bal.g.visible=false;CH.bal.ln.visible=false;noise(0.25,2500,0.7,0.5);nar('POP.',1.6);after(2,()=>nar('Era o único balão dele.',3.2));after(6,()=>nextChap());return true}}}],
+   {t:'🌳 O vento levou o balão! Escale a árvore pra pegar (segure ✊ pra se agarrar)',f(){if(touch(CH.bal.pos,0.75)){CH.bal.g.visible=false;CH.bal.ln.visible=false;noise(0.25,2500,0.7,0.5);nar('POP.',1.6);after(2,()=>nar('Era o único balão dele.',3.2));after(6,()=>nextChap());return true}}}],
   tick(dt){const B=CH.bal;if(CH.fly!=null){CH.fly+=dt;if(CH.fly<5){const k=CH.fly/5,e=k*k*(3-2*k);B.pos.copy(CH.s0).lerp(new V(10,10.1,-4),e).add(new V(Math.sin(clock*2)*0.4*(1-e),Math.sin(k*3.14)*3,0))}else B.pos.set(10+Math.sin(clock*1.5)*0.15,10.1,-4)}balloonTick(B,dt)}},
  {n:'Tchau, Bolinha',build(){setLook('#8f97a3',[18,70],0.6,0.7,0.35);rain(true);addBox(-90,-1,-30,90,0,30,grassM);addBox(-90,0,-3,90,0.02,3,roadM);addBox(-90,0,3,90,0.15,6.5,L_('#9a9a9a'));
    for(let x=-88;x<90;x+=6){const d=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.18),BASIC('#ddd'));d.rotation.x=-Math.PI/2;d.position.set(x,0.03,0);WG.add(d)}
@@ -371,12 +375,13 @@ function begin(ch){audio();CHI=ch;started=true;$('menu').classList.add('hide');$
 $('play').onclick=()=>begin(0);$('again').onclick=()=>begin(0);
 const sv=LS('sm-cap',0);if(sv>0&&sv<CHAPS.length){$('cont').classList.remove('hide');$('cont').textContent='Continuar: capítulo '+(sv+1);$('cont').onclick=()=>begin(sv)}
 $('bHome').onclick=()=>location.reload();
+['gL','gR'].forEach((id,i)=>{const b=$(id),on=v=>e=>{e.preventDefault();audio();GB[i]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{on(1)(e);try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,on(0));b.addEventListener('contextmenu',e=>e.preventDefault())});
 $('bCam').onclick=()=>{tp=!tp;$('bCam').setAttribute('aria-pressed',String(tp))};
 $('bSnd').onclick=()=>{SND=SND?0:1;SS('sm-snd',SND);if(MG)MG.gain.value=SND?0.6:0;$('bSnd').textContent=SND?'🔊':'🔇'};$('bSnd').textContent=SND?'🔊':'🔇';
 // fundo do menu: o Silly Monke parado, olhando pra baixo
 {const g=gorilla();scene.add(g);const wide=innerWidth>innerHeight;g.position.set(wide?3.6:0,wide?-0.1:-0.9,wide?-0.6:-0.6);scene.background=new THREE.Color('#2a2030');cam.position.set(0,1.3,2.8);cam.lookAt(wide?0.4:0,1,0);g.rotation.y=-0.3;const B=basis(g.rotation.y-Math.PI);g.updateMatrixWorld(true);const c=g.position.clone().add(new V(0,0.86,0));poseArms(g,[0,1].map(i=>c.clone().add(shoulder(i,B)).addScaledVector(UP,-0.75).addScaledVector(B.f,0.2)));
  const unhook=()=>{scene.remove(g)};$('play').addEventListener('click',unhook);$('cont').addEventListener('click',unhook)}
-window._s={me,get CHI(){return CHI},get CH(){return CH},next:()=>nextChap(),place,yawSet:v=>{yaw=v},pitchSet:v=>{pitch=v},setTp:v=>{tp=v},get ST(){return ST},begin};
+window._s={me,H2,get CHI(){return CHI},get CH(){return CH},next:()=>nextChap(),place,yawSet:v=>{yaw=v},pitchSet:v=>{pitch=v},setTp:v=>{tp=v},get ST(){return ST},begin};
 requestAnimationFrame(frame);
 })();
 </script>
