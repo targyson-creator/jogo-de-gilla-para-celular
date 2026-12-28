@@ -94,7 +94,7 @@ const V=THREE.Vector3,UP=new V(0,1,0);
 const gl=$('gl'),ui=$('ui'),ux=ui.getContext('2d');
 const R3=new THREE.WebGLRenderer({canvas:gl,antialias:true});R3.setPixelRatio(Math.min(1.5,devicePixelRatio||1));
 const scene=new THREE.Scene();scene.background=new THREE.Color('#03040d');
-const cam=new THREE.PerspectiveCamera(75,1,0.05,900);cam.rotation.order='YXZ';scene.add(cam);
+const cam=new THREE.PerspectiveCamera(88,1,0.05,900);cam.rotation.order='YXZ';scene.add(cam);
 let W=0,H=0,DPR=1;
 function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);R3.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ui.width=W*DPR;ui.height=H*DPR}
 addEventListener('resize',resize);resize();
@@ -156,7 +156,7 @@ function segBlocked(a,b){const d=b.clone().sub(a);
 function gAt(p){for(const z of ZG)if(p.x>z.min.x&&p.x<z.max.x&&p.y>z.min.y&&p.y<z.max.y&&p.z>z.min.z&&p.z<z.max.z)return z.g;return Gw}
 function basis(yaw){return{f:new V(-Math.sin(yaw),0,-Math.cos(yaw)),r:new V(Math.cos(yaw),0,-Math.sin(yaw))}}
 function shoulder(i,B){return B.r.clone().multiplyScalar(i?0.34:-0.34).addScaledVector(UP,0.16).addScaledVector(B.f,0.08)}
-function handOff(j,i,B){const dn=L*(0.52+0.6*Math.max(0,j.y)),fw=-j.y*0.75*L;
+function handOff(j,i,B){const dn=L*(0.52+0.6*Math.max(0,j.y)),fw=-j.y*0.9*L;
  return B.r.clone().multiplyScalar((i?0.12:-0.12)+j.x*0.5*L).addScaledVector(UP,-dn).addScaledVector(B.f,fw)}
 
 /* ---------- gorila astronauta (low-poly, original) ---------- */
@@ -262,7 +262,7 @@ const H2=[{t:{x:0,y:0},a:null,n:null,pw:new V()},{t:{x:0,y:0},a:null,n:null,pw:n
 let hist=[],held=false,floorPush=false,clock=0,grounded=false;
 function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
  const kin=[kv('KeyW','KeyS','KeyA','KeyD'),kv('ArrowUp','ArrowDown','ArrowLeft','ArrowRight')],T=[],D=[];
- for(let i=0;i<2;i++){const h=H2[i],src=kin[i]||joy[i],k=Math.min(1,dt*18);h.t.x+=(src.x-h.t.x)*k;h.t.y+=(src.y-h.t.y)*k;T[i]=shoulder(i,B).add(handOff(h.t,i,B));D[i]=T[i].clone().sub(h.pw);h.pw.copy(T[i])}
+ for(let i=0;i<2;i++){const h=H2[i],src=kin[i]||joy[i],k=Math.min(1,dt*30);h.t.x+=(src.x-h.t.x)*k;h.t.y+=(src.y-h.t.y)*k;T[i]=shoulder(i,B).add(handOff(h.t,i,B));D[i]=T[i].clone().sub(h.pw);h.pw.copy(T[i])}
  for(let i=0;i<2;i++){const h=H2[i];if(!h.a)continue;const far=h.a.distanceTo(e.pos.clone().add(shoulder(i,B)))>L*1.65;
   const fl=h.n.y>0.6;if(fl){const ps=Math.max(0,-D[i].dot(B.f),-D[i].dot(h.n))/dt;h.push=h.push==null?ps:h.push*0.8+ps*0.2;h.age=(h.age||0)+dt;floorPush=true}
   if(D[i].dot(h.n)>0.0025||D[i].dot(B.f)>0.0025||far||(fl&&((h.age>0.05&&h.push<0.45)||h.age>0.45)))h.a=null}
@@ -270,9 +270,9 @@ function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
  if(an){const t=new V();H2.forEach((h,i)=>{if(h.a)t.add(h.a.clone().sub(T[i]))});t.divideScalar(an);e.pos.lerp(t,0.85);const rv=e.pos.clone().sub(prev).divideScalar(dt);e.vel.lerp(rv,0.6);
   hist.push({t:clock,v:e.vel.clone()});while(hist.length&&clock-hist[0].t>0.14)hist.shift();held=true}
  else{if(held){held=false;let m=null;for(const q of hist)if(!m||q.v.lengthSq()>m.v.lengthSq())m=q;if(m)e.vel.copy(m.v).multiplyScalar(floorPush?1.5:1.15);hist=[];floorPush=false}
-  e.vel.y-=g0*dt;e.vel.multiplyScalar(1-(g0<2?0.03:0.12)*dt);e.pos.addScaledVector(e.vel,dt)}
- const cap=g0<2?8:12;if(e.vel.length()>cap)e.vel.setLength(cap);
- const g=resolve(e.pos,e.vel);grounded=!!g;if(g&&!an){const k=Math.pow(0.12,dt);e.vel.x*=k;e.vel.z*=k}
+  e.vel.y-=g0*dt;e.vel.multiplyScalar(1-0.02*dt);e.pos.addScaledVector(e.vel,dt)}
+ const cap=g0<2?8:11;if(e.vel.length()>cap)e.vel.setLength(cap);
+ const g=resolve(e.pos,e.vel);grounded=!!g;if(g&&!an){const k=Math.pow(0.3,dt);e.vel.x*=k;e.vel.z*=k}
  for(let i=0;i<2;i++){const h=H2[i],old=e.hands[i].clone();if(h.a){e.hands[i].copy(h.a)}else{const p=e.pos.clone().add(T[i]),s=pointSolid(p);
   const grab=s&&D[i].dot(B.f)<=0.0025&&D[i].dot(s.n)<=0.0025&&(s.n.y<=0.6||D[i].dot(B.f)<-0.8*dt||D[i].dot(s.n)<-0.8*dt);
   if(grab){h.a=s.pt;h.n=s.n;h.push=null;h.age=0;e.hands[i].copy(s.pt);if(clock-(h.snd||0)>0.12){h.snd=clock;tapSnd(e.vel.length())}}else e.hands[i].copy(s?s.pt:p)}
@@ -290,7 +290,7 @@ function signMesh(lines,w,h,bg='#0d1a3a',fg='#4ff0ff'){const cv=document.createE
 
 /* =================== MUNDO 1: Estação Órbita-7 =================== */
 const ST={};
-function buildStation(){Gw=15;KILLY=-20;scene.fog=null;hemi.intensity=0.95;sun.intensity=0.5;
+function buildStation(){Gw=11.5;KILLY=-20;scene.fog=null;hemi.intensity=0.95;sun.intensity=0.5;
  const MT={floor:ctex(128,(x,s)=>{x.fillStyle='#5c6478';x.fillRect(0,0,s,s);x.fillStyle='#69728a';x.fillRect(4,4,s/2-8,s/2-8);x.fillRect(s/2+4,s/2+4,s/2-8,s/2-8);x.fillStyle='#525a6d';x.fillRect(s/2+4,4,s/2-8,s/2-8);x.fillRect(4,s/2+4,s/2-8,s/2-8);x.fillStyle='#8a93a8';for(const [a,b] of[[10,10],[s-14,10],[10,s-14],[s-14,s-14]])x.fillRect(a,b,4,4)},2),
   wall:ctex(128,(x,s)=>{x.fillStyle='#e9edf3';x.fillRect(0,0,s,s);x.strokeStyle='#b9c2d0';x.lineWidth=4;x.strokeRect(2,2,s-4,s-4);x.fillStyle='#d6dce6';x.fillRect(14,14,s-28,s-28);x.fillStyle='#aab3c2';for(const [a,b] of[[8,8],[s-12,8],[8,s-12],[s-12,s-12]])x.fillRect(a,b,4,4)},2.5),
   ceil:L_('#4b5266'),glass:new THREE.MeshLambertMaterial({color:'#9fdcff',transparent:true,opacity:0.14,depthWrite:false}),frame:L_('#8a93a8'),dark:L_('#2a2f3d'),white:L_('#f4f6fa'),org:L_('#ff8a3d'),red:L_('#e0464f')};
@@ -446,7 +446,7 @@ function astMis(){return'<h2>☄️ Cinturão de Asteroides</h2>'+misList('a')+`
 /* =================== MUNDO 4: Nave Alienígena =================== */
 const NX={};const NN=8,CS=4.4,NH=3.4;
 const cellXZ=(r,c)=>[(c-(NN-1)/2)*CS,(r-(NN-1)/2)*CS];
-function buildShip(){Gw=15;KILLY=-20;hemi.intensity=0.14;hemi.color.set('#8a6aff');hemi.groundColor.set('#0a2010');sun.intensity=0.05;lamp.intensity=1.5;scene.fog=new THREE.Fog('#020604',2,20);
+function buildShip(){Gw=11.5;KILLY=-20;hemi.intensity=0.14;hemi.color.set('#8a6aff');hemi.groundColor.set('#0a2010');sun.intensity=0.05;lamp.intensity=1.5;scene.fog=new THREE.Fog('#020604',2,20);
  const rr=srand(Math.floor(Math.random()*1e6)+5);
  const E=[],S=[];for(let r=0;r<NN;r++){E.push(Array(NN).fill(1));S.push(Array(NN).fill(1))}
  const vis=[...Array(NN)].map(()=>Array(NN).fill(0)),st=[[0,0]];vis[0][0]=1;
@@ -499,7 +499,7 @@ function shipTick(dt){const A=NX.al;if(NX.won)return;NX.t+=dt;$('tm').textConten
   done('x1');if(!NX.caught)done('x2');if(t<150)done('x3');setTimeout(()=>{if(world==='x')shipReset()},5000);return}
  // alien caça
  if(NX.wait>0){NX.wait-=dt;if(NX.wait<=0)toast('👽 O alien acordou… CORRA!')}
- else{const sp=3.1+NX.got*0.22+(NX.t>90?0.4:0),mc=posCell(me.pos);if(!A.cur)A.cur=posCell(A.p);let tgt;
+ else{const sp=4+NX.got*0.25+(NX.t>90?0.5:0),mc=posCell(me.pos);if(!A.cur)A.cur=posCell(A.p);let tgt;
   if(A.cur[0]===mc[0]&&A.cur[1]===mc[1]){tgt=new V(me.pos.x,0,me.pos.z);A.next=null;const pc=posCell(A.p);A.cur=pc}
   else{if(!A.next){const d=bfs(mc[0],mc[1]);let b=null;for(const n of nbrs(...A.cur))if(!b||d[n[0]][n[1]]<d[b[0]][b[1]])b=n;A.next=b}
    const [x,z]=cellXZ(...A.next);tgt=new V(x,0,z);if(Math.hypot(A.p.x-x,A.p.z-z)<0.08){A.cur=A.next;A.next=null}}
