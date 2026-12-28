@@ -55,6 +55,7 @@ h1{font:400 clamp(24px,5vw,38px)/1 'Lilita One',Nunito,sans-serif;margin:0;color
 .m-ham{background:linear-gradient(160deg,#ff9fc4,#b06aa0)}
 .m-ham small{display:block}
 .m-gat{background:linear-gradient(160deg,#ffd1e8,#ffb98a 60%,#ffe8a8);grid-column:1/-1;color:#5a2e1e}.m-gat b{color:#b0306a}.m-gat small{display:block}
+.m-base{background:linear-gradient(160deg,#c8c7cc,#8f8e94 60%,#6f8fb8);border-color:#e8e8ee;grid-column:1/-1;color:#fff}.m-base b{color:#fff;text-shadow:0 2px 0 #3a3a48}.m-base small{display:block}
 .m-rave{background:linear-gradient(160deg,#ff2bd6,#5a1bff 55%,#00b8e6);border-color:#ff8af0;grid-column:1/-1;color:#fff}.m-rave b{color:#fff;text-shadow:0 2px 0 #3a0a6a}.m-rave small{display:block}
 .m-gil{background:linear-gradient(160deg,#3a0a0e,#120608 60%,#000);border-color:#8a1a1a;grid-column:1/-1;color:#fff4e8}.m-gil b{color:#ff4a4a}.m-gil small{display:block}
 .m-vale{background:linear-gradient(160deg,#5fd07a,#2e8a4a 45%,#e8853a);grid-column:1/-1;color:#fff}.m-vale b{color:#fff;text-shadow:0 2px 0 #1a4a20}.m-vale small{display:block}
@@ -188,6 +189,7 @@ h1{background:linear-gradient(180deg,#fff3a8 0%,#f2d24b 45%,#e8a21a 100%);-webki
     <button class="map m-gil" data-w="a" aria-pressed="false"><b>Pega-Pega do Terror 😱</b><small>Um jogador é sorteado pra ser o monstro! Fuja no escuro, se esconda nos armários e sobreviva. Sozinho, o monstro é do computador. A cada 10 levels, um monstro novo com um poder diferente.</small><span class="on" id="onA">⚔️ Lv 1</span></button>
     <button class="map m-vale" data-w="j" aria-pressed="false"><b>Vale Selvagem de Natal 🎄</b><small>Floresta coberta de neve com a Árvore Mãe iluminada, casa na árvore e pontes, caverna de cristais escura, cânion laranja e cogumelos pula-pula. Abra os 11 presentes escondidos!</small><span class="on" id="onJ">🎁 0/11</span></button>
     <button class="map m-rave" data-w="r" aria-pressed="false"><b>Rave da Gatolândia 🪩</b><small>Pista de LED, DJ, lasers, bar com drinks sem álcool e uma galera de gatos, cachorros e gorilas pulando no ritmo da música!</small><span class="on" id="onR">🪩 0/6</span></button>
+    <button class="map m-base" data-w="b" aria-pressed="false"><b>Plano Livre 🟦</b><small>Um chão cinza enorme e liso, com quadradinhos, sem nada no caminho. Perfeito pra correr, brincar de pega-pega e testar os personagens!</small><span class="on" id="onB">👥 0 online</span></button>
    </div>
    <div class="how"><b>Como jogar:</b> joystick esquerdo = braço esquerdo, direito = braço direito. Mão no chão + puxar = andar; puxe rápido e solte = pular. Arraste no alto da tela para olhar. Teclado: WASD e setas, Q/E gira, Enter abre o chat.</div>
   </div>
@@ -434,7 +436,7 @@ const BAGS=[{n:15,p:0},{n:30,p:60},{n:50,p:260}];
 const ORES=[{n:'Quartzo',c:'#dff1ff',hp:3,v:1,t:0},{n:'Ametista',c:'#a45cff',hp:4,v:3,t:0},{n:'Citrino',c:'#ffa53a',hp:6,v:6,t:1},{n:'Esmeralda',c:'#2fe07a',hp:9,v:12,t:2},{n:'Safira',c:'#2f7bff',hp:12,v:25,t:3},{n:'Rubi',c:'#ff2f5a',hp:18,v:60,t:4}];
 const old=LS('salas-rp',{});
 const P=Object.assign({n:'Gorila '+(10+Math.floor(Math.random()*89)),c:Math.floor(Math.random()*6),h:0,f:0,o:0,w:'s'},old,LS('gl-player',{}));
-P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j')P.w='s';
+P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j'&&P.w!=='b')P.w='s';
 const CFG=Object.assign({mus:LS('salas-rp-mus','missão'),vol:45,sfx:1,gore:0,sens:100,joy:60,gfx:1,cam:0,arm:65,bud:1},LS('gl-cfg',{}));CFG.arm=Math.max(30,Math.min(150,+CFG.arm||65));
 const MINE=Object.assign({coins:0,pick:0,bag:0,inv:[0,0,0,0,0,0]},LS('gl-mina',{}));
 let started=false;const saveP=()=>SS('gl-player',P),saveC=()=>SS('gl-cfg',CFG),saveM=()=>SS('gl-mina',MINE);
@@ -3039,7 +3041,7 @@ const look5=o=>[o.c,o.n,o.h,o.f,o.o,o.k,o.s,o.v|0].join('|');
 function mkEnt(kind,o){const e={kind,o:Object.assign({},o),key:look5(o),pos:new V(),vel:new V(),yaw:0,hands:[new V(),new V()],bubT:0,m:gorilla(o,kind==='me')};ents.push(e);return e}
 function dropEnt(e){scene.remove(e.m.g);if(e.sh)scene.remove(e.sh);const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)}
 function spawn(e){const s=SPAWNS[Math.floor(Math.random()*SPAWNS.length)];e.pos.set(s[0]+Math.random()-.5,s[1],s[2]+Math.random()-.5);e.vel.set(0,0,0);
- e.yaw=world==='s'?Math.atan2(e.pos.x-cs(5),e.pos.z-cs(5)):world==='p'||world==='r'||world==='j'?(s[3]||0):Math.atan2(e.pos.x,e.pos.z)}
+ e.yaw=world==='s'?Math.atan2(e.pos.x-cs(5),e.pos.z-cs(5)):world==='p'||world==='r'||world==='j'||world==='b'?(s[3]||0):Math.atan2(e.pos.x,e.pos.z)}
 let me=null,cam3=!!CFG.cam,prev=null;
 
 /* ---------- entrada ---------- */
@@ -3157,6 +3159,7 @@ function renderMis(){$('stars').textContent='⭐ '+stars()+'/'+MIS.length;
  if(world==='a'){$('mis').innerHTML=terMis();return}
  if(world==='r'){$('mis').innerHTML=raveMis();return}
  if(world==='j'){$('mis').innerHTML=valeMis();return}
+ if(world==='b'){$('mis').innerHTML=bpMis();return}
  if(world==='d'){$('mis').innerHTML='<h2>???</h2><ul><li>NÃO ENTRE na casinha.</li><li>As portas brancas levam para outras portas.</li><li>🟥 NÃO abra a porta vermelha. Se abrir… corra.</li><li>Tem uma porta no alto da escada.</li><li>O olho está sempre olhando.</li></ul><small>você não devia estar aqui</small>';return}
  if(world==='h'){$('mis').innerHTML='<h2>Caixa de Hamster 🐹</h2><ul><li><b>Térreo:</b> gire a roda gigante com a mão, beba no bebedouro, mexa no comedouro, visite o hamster na casinha e pule no pula-pula.</li><li><b>1º andar · Lojinha:</b> chegue perto do balcão, escolha a comida no cardápio do hamster e levante ela até a boca. Comidas: <b>'+eaten+'</b></li><li><b>2º andar · Jogos:</b> jogo da velha (online!), xilofone e tambores.</li><li><b>3º andar · Terraço:</b> sino, cama elástica e a entrada do tobogã.</li><li><b>Tubo turbo:</b> entre no tubo laranja do térreo para subir até o terraço.</li></ul><small>Suba pelas escadas coloridas com as mãos.</small>';return}
  if(world==='m'){$('mis').innerHTML='<h2>Caverna de Cristal</h2><ul>'+ORES.map((o,i)=>`<li>${o.n}: <b>${MINE.inv[i]}</b> na mochila <small>(vale 🪙 ${o.v}${o.t?', picareta de '+PICKS[o.t].n:''})</small></li>`).join('')+'</ul><small>Bata nos cristais balançando a mão direita (a da picareta). Venda no carrinho do acampamento e compre melhorias nos botões da loja.</small>';return}
@@ -3173,7 +3176,7 @@ let sb=null,sbCh=null,sbOk=false,sbT=0;const myId=Math.random().toString(36).sli
 function onPeers(ch){applyPeers(ch.peers.filter(p=>!p.isMe&&p.kind==='viewer').map(p=>({peer:p.peer,pr:p.presence||{}})))}
 let lastCnt='';
 function applyPeers(list){lastList=list;
- const cnt={s:0,m:0,h:0,d:0,g:0,p:0,a:0,r:0,j:0};for(const{pr}of list)if(Array.isArray(pr.p)&&(pr.w==='s'||pr.w==='m'||pr.w==='h'||pr.w==='d'||pr.w==='g'||pr.w==='p'||pr.w==='a'||pr.w==='r'||pr.w==='j'))cnt[pr.w]++;
+ const cnt={s:0,m:0,h:0,d:0,g:0,p:0,a:0,r:0,j:0,b:0};for(const{pr}of list)if(Array.isArray(pr.p)&&(pr.w==='s'||pr.w==='m'||pr.w==='h'||pr.w==='d'||pr.w==='g'||pr.w==='p'||pr.w==='a'||pr.w==='r'||pr.w==='j'||pr.w==='b'))cnt[pr.w]++;
  const ck=cnt.s+','+cnt.m+','+cnt.h+','+cnt.d+','+stars()+','+MINE.coins;if(ck!==lastCnt||!started){lastCnt=ck;menuCounts(cnt)}
  const live=new Set();
  for(const{peer,pr}of list){if(!Array.isArray(pr.p)||!started||pr.w!==world)continue;live.add(peer);if(world==='h'&&pr.tt)ttMerge(pr.tt);
@@ -3188,7 +3191,7 @@ function applyPeers(list){lastList=list;
  for(const[k,r]of remote)if(!live.has(k)){toast(r.o.n+' saiu');dropEnt(r);remote.delete(k)}
  {const t='👥 '+(remote.size+1);if($('pl').textContent!==t)$('pl').textContent=t}
 }
-function menuCounts(cnt){$('onS').textContent=`⭐ ${stars()}/${MIS.length} · 👥 ${cnt.s} online`;$('onM').textContent=`🪙 ${MINE.coins} · 👥 ${cnt.m} online`;$('onH').textContent=`👥 ${cnt.h||0} online`;$('onD').textContent=`👁️ ${cnt.d||0}`;$('onG').textContent=`👥 ${cnt.g||0} online`;$('onP').textContent=`🏁 ${(LS('gl-pk',{}).cp||[]).length}/5 · 👥 ${cnt.p||0} online`;if($('onJ'))$('onJ').textContent=`🎁 ${vlCount()}/11 · 👥 ${cnt.j||0} online`;if($('onR'))$('onR').textContent=`🪩 ${raveDone()}/6 · 👥 ${cnt.r||0} online`;if($('onA'))$('onA').textContent=`😱 Lv ${LS('gl-terror',{}).lvl||1} · 👥 ${cnt.a||0} online`;
+function menuCounts(cnt){$('onS').textContent=`⭐ ${stars()}/${MIS.length} · 👥 ${cnt.s} online`;$('onM').textContent=`🪙 ${MINE.coins} · 👥 ${cnt.m} online`;$('onH').textContent=`👥 ${cnt.h||0} online`;$('onD').textContent=`👁️ ${cnt.d||0}`;$('onG').textContent=`👥 ${cnt.g||0} online`;$('onP').textContent=`🏁 ${(LS('gl-pk',{}).cp||[]).length}/5 · 👥 ${cnt.p||0} online`;if($('onJ'))$('onJ').textContent=`🎁 ${vlCount()}/11 · 👥 ${cnt.j||0} online`;if($('onR'))$('onR').textContent=`🪩 ${raveDone()}/6 · 👥 ${cnt.r||0} online`;if($('onB'))$('onB').textContent=`👥 ${cnt.b||0} online`;if($('onA'))$('onA').textContent=`😱 Lv ${LS('gl-terror',{}).lvl||1} · 👥 ${cnt.a||0} online`;
  if(!started)$('net').textContent=(room||sbOk)?`Online: ${cnt.s+cnt.m+(cnt.h||0)} jogando agora`:$('net').textContent}
 let peersDirty=false;
 function sbList(){peersDirty=false;const now=performance.now();for(const[k,v]of sbPeers)if(now-v.t>5000)sbPeers.delete(k);applyPeers([...sbPeers].map(([peer,v])=>({peer,pr:v.pr})))}
@@ -3925,6 +3928,25 @@ function valeMis(){const K=VL,c=K?K.c:LS('gl-natal',{}),y=c.y||{},n=Object.keys(
  const W=K?K.yarn.map((o,i)=>`<li>${o.got?'✅':'⬜'} ${o.got?o.where:'??? ('+['floresta','floresta','floresta','floresta','floresta','caverna','caverna','caverna','cânion','cânion','cânion'][i]+')'}</li>`).join(''):'';
  return`<h2>Vale Selvagem de Natal 🎄</h2><p>Tudo coberto de neve, com a Árvore Mãe iluminada e uma estrela lá no topo! Uma floresta de árvores gigantes com casa na árvore e pontes, uma <b>Vila dos Gatos</b> na entrada, uma <b>caverna de cristais</b> escura a leste, um <b>cânion laranja</b> ao norte e um <b>lago congelado</b> a oeste. Ótimo pra brincar de pega-pega com os amigos!</p><p>🍄 Pule nos cogumelos vermelhos pra subir alto. 🪜 Use as escadas e os braços pra escalar.</p><p><b>🎁 Presentes abertos: ${n}/${tot}</b> (cada um tem uma surpresa!)</p><ul>${W}</ul>`}
 
+/* ---------- mapa 9: Plano Livre (um chão cinza enorme e liso, pra brincar à vontade) ---------- */
+function buildBase(){
+ HALF=128;HT=80;seed=9090;GH=()=>0;
+ scene.background=new THREE.Color('#9fd3ff');scene.fog=new THREE.Fog('#cfe8ff',90,240);
+ hemi.color.set('#ffffff');hemi.groundColor.set('#8a8a90');hemi.intensity=0.55;amb.color.set('#ffffff');amb.intensity=0.12;key.intensity=0.45;key.position.set(30,60,20);
+ // chão: placa cinza com quadradinhos (cada quadrado = 2 m)
+ {const ft=tex(128,(x,s)=>{x.fillStyle='#a3a2a5';x.fillRect(0,0,s,s);for(let i=0;i<500;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*0.035})`;x.fillRect(Math.random()*s,Math.random()*s,2,2)}
+   x.fillStyle='#8f8e92';x.fillRect(0,0,s,3);x.fillRect(0,0,3,s);x.fillStyle='#b4b3b6';x.fillRect(0,3,s,2);x.fillRect(3,0,2,s)});ft.repeat.set(128,128);ft.anisotropy=4;
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(256,256),M('#ffffff',{map:ft}));f.rotation.x=-Math.PI/2;scene.add(f);
+  const ed=new THREE.Mesh(new THREE.BoxGeometry(256.6,1,256.6),M('#6f6e72'));ed.position.y=-0.505;scene.add(ed)}
+ // ponto de partida no meio
+ {const pad=new THREE.Mesh(new THREE.BoxGeometry(6,0.2,6),M('#6a7280'));pad.position.y=0.1;scene.add(pad);box(0,0,0,6,0.2,6,'bpPad',false);
+  const top=new THREE.Mesh(new THREE.PlaneGeometry(4.6,4.6),new THREE.MeshBasicMaterial({map:tex(128,(x,s)=>{x.fillStyle='#8a94a4';x.fillRect(0,0,s,s);x.strokeStyle='#ffffff';x.lineWidth=6;x.strokeRect(10,10,s-20,s-20);
+   x.fillStyle='#ffffff';x.beginPath();x.moveTo(s/2,s*0.28);x.lineTo(s*0.7,s*0.62);x.lineTo(s*0.3,s*0.62);x.closePath();x.fill()})}));top.rotation.x=-Math.PI/2;top.position.y=0.205;scene.add(top)}
+ // paredes invisíveis na beirada, pra ninguém cair pra fora
+ for(const[x,z,w,d]of[[-128.3,0,0.6,257],[128.3,0,0.6,257],[0,-128.3,257,0.6],[0,128.3,257,0.6]])box(x,0,z,w,HT,d,'bpPad',false);
+ SPAWNS=[[0,1.4,0,0],[-1.5,1.4,1,0],[1.5,1.4,1,0],[0,1.4,-1.5,0]]}
+function bpMis(){return `<h3>🟦 Plano Livre</h3><p>Um chão enorme e liso, sem nada no caminho. Ande, corra com os braços e brinque com os amigos!</p><p>O mapa tem 256 × 256 metros. Cada quadradinho do chão tem 2 metros.</p>`}
+
 function buildRave(){
  HALF=24.6;HT=10;seed=4242;GH=()=>0;
  const R={c:Object.assign({jumps:0,best:0},LS('gl-rave',{})),t:0,beat:-1,bi:-99,ph:0,e:0,npc:[],tiles:null,held:[null,null],combo:0,wasG:true,serveCD:0,glowCD:0,barT:2,djT:4,crowdT:3,conf:0,sync:0,lwT:0,mute:false,drink:0};RV=R;
@@ -4249,7 +4271,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(ride)rideTick(dt);else{const n=Math.min(5,Math.ceil(dt/0.008));for(let k=0;k<n;k++)stepMe(dt/n)}
   const a=1-Math.exp(-dt*14);
   for(const r of remote.values())if(r.tp){r.pos.lerp(r.tp,a);let d=r.ty-r.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));r.yaw+=d*a;r.hands[0].lerp(r.th[0],a);r.hands[1].lerp(r.th[1],a)}
-  net();if(world==='s')missions(dt);else if(world==='h')hamsterTick(dt);else if(world==='d')dreamTick(dt);else if(world==='g')gatoTick(dt);else if(world==='p')parkourTick(dt);else if(world==='a')terTick(dt);else if(world==='r')raveTick(dt);else if(world==='j')valeTick(dt);else mining(dt);musTick(dt);budTick(dt);
+  net();if(world==='s')missions(dt);else if(world==='h')hamsterTick(dt);else if(world==='d')dreamTick(dt);else if(world==='g')gatoTick(dt);else if(world==='p')parkourTick(dt);else if(world==='a')terTick(dt);else if(world==='r')raveTick(dt);else if(world==='j')valeTick(dt);else if(world==='b'){}else mining(dt);musTick(dt);budTick(dt);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
   if((logT-=dt)<=0){logT=0.5;for(const d of $('log').children){const o=now-d.t>14000?'0':'1';if(d.style.opacity!==o)d.style.opacity=o}}
   if(peersDirty&&(peerT-=dt)<=0){peerT=0.1;sbList()}
@@ -4269,11 +4291,11 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(started)motesTick(dt,now);vrRender();sticks();requestAnimationFrame(frame)}
 function begin(){P.n=clean($('nm').value.trim()||P.n);saveP();
  world=P.w;if(preview){dropEnt(preview);preview=null}
- if(world==='m')buildMina();else if(world==='h')buildHamster();else if(world==='d')buildDream();else if(world==='g')buildGato();else if(world==='p')buildParkour();else if(world==='a')buildTerror();else if(world==='r')buildRave();else if(world==='j')buildVale();else buildSalas();
+ if(world==='m')buildMina();else if(world==='h')buildHamster();else if(world==='d')buildDream();else if(world==='g')buildGato();else if(world==='p')buildParkour();else if(world==='a')buildTerror();else if(world==='r')buildRave();else if(world==='j')buildVale();else if(world==='b')buildBase();else buildSalas();
  setSC(world==='g'&&P.s!==1&&P.s!==4?GSC:1);me=mkEnt('me',myLook());me.sc=SC;me.m.torso.visible=cam3;$('bCam').setAttribute('aria-pressed',String(cam3));spawn(me);yaw=me.yaw;pitch=-0.2;
  for(let i=0;i<2;i++){H2[i].a=null;H2[i].pw.copy(shoulder(i,basis(yaw)).add(handOff({x:0,y:0},i,basis(yaw))))}
  started=true;$('menu').classList.add('hide');$('hud').classList.remove('hide');
- if(world==='s'){$('stars').classList.remove('hide');$('bMis').textContent='📋'}else if(world==='h'||world==='d'||world==='g'||world==='p'||world==='j'){$('bMis').textContent='📋'}else if(world==='a'||world==='r'){$('bMis').textContent='📋';$('minep').classList.remove('hide')}else{$('minep').classList.remove('hide');$('bMis').textContent='🎒';$('bMis').setAttribute('aria-label','Mochila');hudMine()}
+ if(world==='s'){$('stars').classList.remove('hide');$('bMis').textContent='📋'}else if(world==='h'||world==='d'||world==='g'||world==='p'||world==='j'||world==='b'){$('bMis').textContent='📋'}else if(world==='a'||world==='r'){$('bMis').textContent='📋';$('minep').classList.remove('hide')}else{$('minep').classList.remove('hide');$('bMis').textContent='🎒';$('bMis').setAttribute('aria-label','Mochila');hudMine()}
  renderMis();applyPeers(lastList);motesInit();
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}
  if(musWant()){mus.volume=0.01;mus.play().catch(()=>{})}
