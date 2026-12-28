@@ -49,7 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <p>Uma história curta em 7 capítulos. A cada acontecimento, o mundo do Silly Monke fica um pouco mais cinza.</p>
  <button class="big" id="play">Começar a história</button>
  <button class="big hide" id="cont"></button>
- <p class="small">✋ Celular: o joystick da esquerda mexe a mão esquerda e o da direita, a mão direita. Empurre o chão pra andar e as paredes pra escalar. Arraste a parte de cima da tela pra olhar.<br>✊ Segure o botão de agarrar e a mão gruda no que encostar. Puxe o joystick pra baixo pra subir.<br>⌨️ PC: WASD e setas mexem as mãos, mouse olha, Q/E giram, F e L (ou Espaço) agarram.</p>
+ <p class="small">✋ Celular: o joystick da esquerda mexe a mão esquerda e o da direita, a mão direita. Empurre o chão pra andar e as paredes pra escalar. Arraste a parte de cima da tela pra olhar.<br>✊ Toque no botão de agarrar e a mão gruda no que encostar. Ela só solta quando você tocar de novo. Puxe o joystick pra baixo pra subir.<br>⌨️ PC: WASD e setas mexem as mãos, mouse olha, Q/E giram, F e L (ou Espaço pras duas) agarram e soltam.</p>
  <p class="small warn">⚠️ História triste, com solidão e tristeza.</p>
 </div></div>
 <div id="end" class="hide"><div class="mc">
@@ -158,13 +158,13 @@ gl.addEventListener('pointermove',e=>{
  for(const j of joy)if(j.id===e.pointerId){let dx=(e.clientX-j.ox)/JR,dy=(e.clientY-j.oy)/JR;const m=Math.hypot(dx,dy);if(m>1){j.ox+=dx/m*(m-1)*JR;j.oy+=dy/m*(m-1)*JR;dx/=m;dy/=m}j.x=dx;j.y=dy}});
 function up(e){if(look.id===e.pointerId)look.id=null;for(const j of joy)if(j.id===e.pointerId){j.id=null;j.act=0;j.x=j.y=0}}
 gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
-const keys={};addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.tagName==='INPUT')return;keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
+const keys={};addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement.tagName==='INPUT')return;if(!e.repeat&&started){if(e.code==='KeyF')setGrip(0,!GB[0]);if(e.code==='KeyL')setGrip(1,!GB[1]);if(e.code==='Space'){const v=!(GB[0]&&GB[1]);setGrip(0,v);setGrip(1,v);e.preventDefault()}}keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
 function kv(u,d,l,r){const x=(keys[r]?1:0)-(keys[l]?1:0),y=(keys[d]?1:0)-(keys[u]?1:0),m=Math.hypot(x,y);return m?{x:x/m,y:y/m}:null}
 
 /* ---------- física do macaco (braços) ---------- */
 const me={pos:new V(0,1,0),vel:new V(),hands:[new V(),new V()],hv:[new V(),new V()]};
 const H2=[{t:{x:0,y:0},a:null,n:null,pw:new V()},{t:{x:0,y:0},a:null,n:null,pw:new V()}];
-let hist=[],held=false,floorPush=false,clock=0,grounded=false;const GB=[0,0];const gripOn=i=>GB[i]||keys.Space||keys[i?'KeyL':'KeyF'];
+let hist=[],held=false,floorPush=false,clock=0,grounded=false;const GB=[0,0];const gripOn=i=>GB[i];function setGrip(i,v){GB[i]=v?1:0;const b=document.getElementById(i?'gR':'gL');if(b){b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',String(!!v))}if(v)tone([520],'triangle',0.06,0.05);else tone([380],'triangle',0.06,0.04)}
 function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
  const kin=[kv('KeyW','KeyS','KeyA','KeyD'),kv('ArrowUp','ArrowDown','ArrowLeft','ArrowRight')],T=[],D=[];
  for(let i=0;i<2;i++){const h=H2[i],src=kin[i]||joy[i],k=Math.min(1,dt*30);h.t.x+=(src.x-h.t.x)*k;h.t.y+=(src.y-h.t.y)*k;T[i]=shoulder(i,B).add(handOff(h.t,i,B));D[i]=T[i].clone().sub(h.pw);h.pw.copy(T[i])}
@@ -184,7 +184,7 @@ function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
   if(grab){h.a=s.pt;h.n=s.n;h.push=null;h.age=0;h.grip=gp;e.hands[i].copy(s.pt);if(clock-(h.snd||0)>0.12){h.snd=clock;tapSnd(e.vel.length())}}else e.hands[i].copy(s?s.pt:p)}
   e.hv[i].copy(e.hands[i]).sub(old).divideScalar(dt)}
  if(e.pos.y<KILLY)WD.fall()}
-function resetHands(){H2.forEach(h=>{h.a=null});held=false;hist=[];const B=basis(yaw);for(let i=0;i<2;i++){H2[i].pw.copy(shoulder(i,B).add(handOff({x:0,y:0},i,B)));me.hands[i].copy(me.pos).add(H2[i].pw)}}
+function resetHands(){H2.forEach(h=>{h.a=null});setGrip(0,0);setGrip(1,0);held=false;hist=[];const B=basis(yaw);for(let i=0;i<2;i++){H2[i].pw.copy(shoulder(i,B).add(handOff({x:0,y:0},i,B)));me.hands[i].copy(me.pos).add(H2[i].pw)}}
 function place(x,y,z,yw){me.pos.set(x,y,z);me.vel.set(0,0,0);yaw=yw||0;pitch=-0.15;resetHands()}
 const touch=(p,r)=>me.pos.distanceTo(p)<r+0.45||me.hands[0].distanceTo(p)<r||me.hands[1].distanceTo(p)<r;
 
@@ -282,7 +282,7 @@ const CHAPS=[
  {n:'O vento',build(){setLook('#b8c4d0',[25,80],0.82,0.8,0.55);garden();flower(new V(2,0,-2.4));this.bal=balloon();this.bo=null;place(0,1,2,Math.PI);this.bal.pos.copy(me.pos).add(new V(0,1.6,0));this.bal.anchor=me.hands[0];
    after(3,()=>{noise(2.2,400,0.5,0.25);nar('Um vento forte começou a soprar…',3);this.bal.anchor=null;this.s0=this.bal.pos.clone();this.fly=0})},
   steps:[{t:'',f(){return CH.fly!=null&&CH.fly>5}},
-   {t:'🌳 O vento levou o balão! Escale a árvore pra pegar (segure ✊ pra se agarrar)',f(){if(touch(CH.bal.pos,0.75)){CH.bal.g.visible=false;CH.bal.ln.visible=false;noise(0.25,2500,0.7,0.5);nar('POP.',1.6);after(2,()=>nar('Era o único balão dele.',3.2));after(6,()=>nextChap());return true}}}],
+   {t:'🌳 O vento levou o balão! Escale a árvore pra pegar (toque ✊ pra se agarrar, e de novo pra soltar)',f(){if(touch(CH.bal.pos,0.75)){CH.bal.g.visible=false;CH.bal.ln.visible=false;noise(0.25,2500,0.7,0.5);nar('POP.',1.6);after(2,()=>nar('Era o único balão dele.',3.2));after(6,()=>nextChap());return true}}}],
   tick(dt){const B=CH.bal;if(CH.fly!=null){CH.fly+=dt;if(CH.fly<5){const k=CH.fly/5,e=k*k*(3-2*k);B.pos.copy(CH.s0).lerp(new V(10,10.1,-4),e).add(new V(Math.sin(clock*2)*0.4*(1-e),Math.sin(k*3.14)*3,0))}else B.pos.set(10+Math.sin(clock*1.5)*0.15,10.1,-4)}balloonTick(B,dt)}},
  {n:'Tchau, Bolinha',build(){setLook('#8f97a3',[18,70],0.6,0.7,0.35);rain(true);addBox(-90,-1,-30,90,0,30,grassM);addBox(-90,0,-3,90,0.02,3,roadM);addBox(-90,0,3,90,0.15,6.5,L_('#9a9a9a'));
    for(let x=-88;x<90;x+=6){const d=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.18),BASIC('#ddd'));d.rotation.x=-Math.PI/2;d.position.set(x,0.03,0);WG.add(d)}
@@ -375,7 +375,7 @@ function begin(ch){audio();CHI=ch;started=true;$('menu').classList.add('hide');$
 $('play').onclick=()=>begin(0);$('again').onclick=()=>begin(0);
 const sv=LS('sm-cap',0);if(sv>0&&sv<CHAPS.length){$('cont').classList.remove('hide');$('cont').textContent='Continuar: capítulo '+(sv+1);$('cont').onclick=()=>begin(sv)}
 $('bHome').onclick=()=>location.reload();
-['gL','gR'].forEach((id,i)=>{const b=$(id),on=v=>e=>{e.preventDefault();audio();GB[i]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{on(1)(e);try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,on(0));b.addEventListener('contextmenu',e=>e.preventDefault())});
+['gL','gR'].forEach((id,i)=>{const b=$(id);b.setAttribute('aria-pressed','false');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();setGrip(i,!GB[i])});b.addEventListener('contextmenu',e=>e.preventDefault())});
 $('bCam').onclick=()=>{tp=!tp;$('bCam').setAttribute('aria-pressed',String(tp))};
 $('bSnd').onclick=()=>{SND=SND?0:1;SS('sm-snd',SND);if(MG)MG.gain.value=SND?0.6:0;$('bSnd').textContent=SND?'🔊':'🔇'};$('bSnd').textContent=SND?'🔊':'🔇';
 // fundo do menu: o Silly Monke parado, olhando pra baixo
