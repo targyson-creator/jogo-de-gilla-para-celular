@@ -163,17 +163,18 @@ function kv(u,d,l,r){const x=(keys[r]?1:0)-(keys[l]?1:0),y=(keys[d]?1:0)-(keys[u
 
 /* ---------- física do macaco (braços) ---------- */
 const me={pos:new V(0,1,0),vel:new V(),hands:[new V(),new V()],hv:[new V(),new V()]};
-const H2=[{t:{x:0,y:0},a:null,n:null,pw:new V()},{t:{x:0,y:0},a:null,n:null,pw:new V()}];
+const H2=[{t:{x:0,y:0},a:null,n:null,pw:new V(),off:new V()},{t:{x:0,y:0},a:null,n:null,pw:new V(),off:new V()}];
 let hist=[],held=false,floorPush=false,clock=0,grounded=false;const GB=[0,0];const gripOn=i=>GB[i];function setGrip(i,v){GB[i]=v?1:0;const b=document.getElementById(i?'gR':'gL');if(b){b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',String(!!v))}if(v)tone([520],'triangle',0.06,0.05);else tone([380],'triangle',0.06,0.04)}
-function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
+let pyaw=0;function stepMe(dt){const e=me,B=basis(yaw),Bp=basis(pyaw),prev=e.pos.clone();
  const kin=[kv('KeyW','KeyS','KeyA','KeyD'),kv('ArrowUp','ArrowDown','ArrowLeft','ArrowRight')],T=[],D=[];
- for(let i=0;i<2;i++){const h=H2[i],src=kin[i]||joy[i],k=Math.min(1,dt*30);h.t.x+=(src.x-h.t.x)*k;h.t.y+=(src.y-h.t.y)*k;T[i]=shoulder(i,B).add(handOff(h.t,i,B));D[i]=T[i].clone().sub(h.pw);h.pw.copy(T[i])}
+ for(let i=0;i<2;i++){const h=H2[i],src=kin[i]||joy[i],k=Math.min(1,dt*30);h.t.x+=(src.x-h.t.x)*k;h.t.y+=(src.y-h.t.y)*k;T[i]=shoulder(i,B).add(handOff(h.t,i,B));const Tp=shoulder(i,Bp).add(handOff(h.t,i,Bp));D[i]=Tp.clone().sub(h.pw);if(h.a)h.off.add(T[i].clone().sub(Tp));h.pw.copy(T[i])}
+ pyaw=yaw;
  for(let i=0;i<2;i++){const h=H2[i];if(!h.a)continue;const far=h.a.distanceTo(e.pos.clone().add(shoulder(i,B)))>L*1.65;
   const fl=h.n.y>0.6;if(fl){const ps=Math.max(0,-D[i].dot(B.f),-D[i].dot(h.n))/dt;h.push=h.push==null?ps:h.push*0.8+ps*0.2;h.age=(h.age||0)+dt;floorPush=true}
   if(h.grip&&gripOn(i))continue;if(h.grip&&!gripOn(i)){h.a=null;h.grip=false;continue}
   if(D[i].dot(h.n)>0.0025||D[i].dot(B.f)>0.0025||far||(fl&&((h.age>0.05&&h.push<0.45)||h.age>0.45)))h.a=null}
  const an=H2.filter(h=>h.a).length,g0=gAt(e.pos);
- if(an){const t=new V();H2.forEach((h,i)=>{if(h.a)t.add(h.a.clone().sub(T[i]))});t.divideScalar(an);const dd=t.sub(e.pos).multiplyScalar(0.85);H2.forEach(h=>{if(h.a&&Math.abs(h.n.y)<0.6){const k=dd.dot(h.n);if(k<0)dd.addScaledVector(h.n,-k)}});e.pos.add(dd);const rv=e.pos.clone().sub(prev).divideScalar(dt);e.vel.lerp(rv,0.6);
+ if(an){const t=new V();H2.forEach((h,i)=>{if(h.a)t.add(h.a.clone().add(h.off).sub(T[i]))});t.divideScalar(an);const dd=t.sub(e.pos).multiplyScalar(0.85);H2.forEach(h=>{if(h.a&&Math.abs(h.n.y)<0.6){const k=dd.dot(h.n);if(k<0)dd.addScaledVector(h.n,-k)}});e.pos.add(dd);const rv=e.pos.clone().sub(prev).divideScalar(dt);e.vel.lerp(rv,0.6);
   hist.push({t:clock,v:e.vel.clone()});while(hist.length&&clock-hist[0].t>0.14)hist.shift();held=true}
  else{if(held){held=false;let m=null;for(const q of hist)if(!m||q.v.lengthSq()>m.v.lengthSq())m=q;if(m)e.vel.copy(m.v).multiplyScalar(floorPush?1.5:1.15);hist=[];floorPush=false}
   e.vel.y-=g0*dt;e.vel.multiplyScalar(1-0.02*dt);e.pos.addScaledVector(e.vel,dt)}
@@ -181,10 +182,10 @@ function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
  const g=resolve(e.pos,e.vel);grounded=!!g;if(g&&!an){const k=Math.pow(0.3,dt);e.vel.x*=k;e.vel.z*=k}
  for(let i=0;i<2;i++){const h=H2[i],old=e.hands[i].clone();if(h.a){e.hands[i].copy(h.a)}else{const p=e.pos.clone().add(T[i]),sh=e.pos.clone().add(shoulder(i,B)),gp=gripOn(i);let s=handHit(sh,p);if(!s&&gp)s=handHit(sh,sh.clone().lerp(p,1.4));
   const grab=s&&gp&&s.n.y>-0.6||s&&D[i].dot(B.f)<=0.0025&&D[i].dot(s.n)<=0.0025&&(s.n.y<=0.6||D[i].dot(B.f)<-0.8*dt||D[i].dot(s.n)<-0.8*dt);
-  if(grab){h.a=s.pt;h.n=s.n;h.push=null;h.age=0;h.grip=gp;e.hands[i].copy(s.pt);if(clock-(h.snd||0)>0.12){h.snd=clock;tapSnd(e.vel.length())}}else e.hands[i].copy(s?s.pt:p)}
+  if(grab){h.a=s.pt;h.n=s.n;h.off.set(0,0,0);h.push=null;h.age=0;h.grip=gp;e.hands[i].copy(s.pt);if(clock-(h.snd||0)>0.12){h.snd=clock;tapSnd(e.vel.length())}}else e.hands[i].copy(s?s.pt:p)}
   e.hv[i].copy(e.hands[i]).sub(old).divideScalar(dt)}
  if(e.pos.y<KILLY)WD.fall()}
-function resetHands(){H2.forEach(h=>{h.a=null});setGrip(0,0);setGrip(1,0);held=false;hist=[];const B=basis(yaw);for(let i=0;i<2;i++){H2[i].pw.copy(shoulder(i,B).add(handOff({x:0,y:0},i,B)));me.hands[i].copy(me.pos).add(H2[i].pw)}}
+function resetHands(){H2.forEach(h=>{h.a=null;h.off.set(0,0,0)});pyaw=yaw;setGrip(0,0);setGrip(1,0);held=false;hist=[];const B=basis(yaw);for(let i=0;i<2;i++){H2[i].pw.copy(shoulder(i,B).add(handOff({x:0,y:0},i,B)));me.hands[i].copy(me.pos).add(H2[i].pw)}}
 function place(x,y,z,yw){me.pos.set(x,y,z);me.vel.set(0,0,0);yaw=yw||0;pitch=-0.15;resetHands()}
 const touch=(p,r)=>me.pos.distanceTo(p)<r+0.45||me.hands[0].distanceTo(p)<r||me.hands[1].distanceTo(p)<r;
 
