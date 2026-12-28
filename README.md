@@ -8,5 +8,6 @@ Jogos para celular feitos em HTML (three.js), empacotados como APK Android.
 - `gorila3d/backrooms/`: Gatolândia (`supabase_contas.sql` é o esquema das contas)
 - `gorila3d/lamina/`: Lâmina Rápida
 - `gorila3d/aco/`: Aço Bruto (física com cannon.js)
+- `guerra/`: Guerra na Mata (tiro em primeira pessoa, Gorilas contra Mandris)
 
 Cada pasta tem um `index.html` que abre direto no navegador.
