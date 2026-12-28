@@ -365,21 +365,21 @@ const CHAPS=[
     if(C.wt>30&&!C.endT){C.endT=1;nar('Ninguém veio.',4);after(5,()=>nextChap())}}}},
  {n:'O parquinho',mus:6,build(){setLook('#9a9aa0',[10,45],0.18,0.6,0.25);addBox(-40,-1,-40,40,0,40,grassM);
    const sand=new THREE.Mesh(new THREE.PlaneGeometry(16,12),L_('#b8a888'));sand.rotation.x=-Math.PI/2;sand.position.set(2,0.02,-6);WG.add(sand);
-   const red=L_('#b85a5a'),yel=L_('#c8b060');for(const [x,z] of[[-1,-9],[1,-9],[-1,-7],[1,-7]])addBox(x-0.1,0,z-0.1,x+0.1,4.6,z+0.1,red);
-   addBox(-0.95,0,-7.1,0.95,3.4,-6.92,L_('#7a8a9a'));for(let k=0;k<22;k++){const hd=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,4),L_(['#c8b060','#6a9ac8','#b85a5a','#7ab870'][k%4]));hd.position.set((hash(k,1,4)-0.5)*1.6,0.3+hash(k,2,4)*3,-6.9);hd.scale.z=0.5;WG.add(hd)}addBox(-1,3.4,-9,1,3.6,-7,woodM);addBox(-1,3.6,-9.12,1,4.5,-8.98,woodM);
-   const rf=new THREE.Mesh(new THREE.ConeGeometry(1.7,1.1,4),red);rf.rotation.y=Math.PI/4;rf.position.set(0,5.15,-8);WG.add(rf);
-   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.52),new THREE.MeshBasicMaterial({map:plaqueTex()}));pl.position.set(0,4.1,-8.96);WG.add(pl);this.plq=pl.position.clone();
-   const sl=new THREE.Mesh(new THREE.BoxGeometry(5,0.1,1),L_('#7a8aa0'));sl.position.set(2.75,1.8,-8);sl.rotation.z=-Math.atan2(3.5,4.2);WG.add(sl);
+   const red=L_('#b85a5a'),yel=L_('#c8b060');for(const [x,z] of[[-1,-9],[1,-9],[-1,-7],[1,-7]])addBox(x-0.1,0,z-0.1,x+0.1,3.4,z+0.1,red);
+   addBox(-0.95,0,-7.1,0.95,2.2,-6.92,L_('#7a8a9a'));for(let k=0;k<22;k++){const hd=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,4),L_(['#c8b060','#6a9ac8','#b85a5a','#7ab870'][k%4]));hd.position.set((hash(k,1,4)-0.5)*1.6,0.3+hash(k,2,4)*1.8,-6.9);hd.scale.z=0.5;WG.add(hd)}addBox(-1,2.2,-9,1,2.4,-7,woodM);addBox(-1,2.4,-9.12,1,3.3,-8.98,woodM);for(let k=0;k<8;k++)addBox(-5+k*0.5,0,-9,-4.5+k*0.5,0.3*(k+1),-7,L_(k%2?'#c8b060':'#b85a5a'));
+   const rf=new THREE.Mesh(new THREE.ConeGeometry(1.7,1.1,4),red);rf.rotation.y=Math.PI/4;rf.position.set(0,3.95,-8);WG.add(rf);
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.52),new THREE.MeshBasicMaterial({map:plaqueTex()}));pl.position.set(0,2.9,-8.96);WG.add(pl);this.plq=pl.position.clone();
+   const sl=new THREE.Mesh(new THREE.BoxGeometry(5,0.1,1),L_('#7a8aa0'));sl.position.set(2.75,1.2,-8);sl.rotation.z=-Math.atan2(2.4,4.2);WG.add(sl);
    addBox(4.6,0,-3.1,4.8,3,-2.9,red);addBox(7.4,0,-3.1,7.6,3,-2.9,red);const tb=new THREE.Mesh(new THREE.BoxGeometry(3.1,0.14,0.14),red);tb.position.set(6.1,3,-3);WG.add(tb);
    this.sw=[5.4,6.8].map(x=>{const g=new THREE.Group();g.position.set(x,2.95,-3);for(const dx of[-0.25,0.25]){const r=new THREE.Mesh(new THREE.BoxGeometry(0.03,2.4,0.03),L_('#888'));r.position.set(dx,-1.2,0);g.add(r)}
      const st=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.06,0.3),woodM);st.position.y=-2.4;g.add(st);WG.add(g);return g});
    for(const [x,z] of[[-9,4],[10,-12],[-10,-10],[9,6]])tree(x,z,6);bench(-5,2,Math.PI/2);this.swOn=false;place(0,1,2,0)},
-  steps:[{t:'🧗 Escale a parede até o alto do brinquedo (use o ✊)',f(){if(me.pos.y>4&&Math.abs(me.pos.x)<1.1&&me.pos.z<-6.9&&me.pos.z>-9.1){nar('A gente brincava aqui todo dia.',3.2);return true}}},
+  steps:[{t:'🧗 Suba no alto do brinquedo (pela parede com ✊ ou pela escadinha)',f(){if(me.pos.y>2.8&&Math.abs(me.pos.x)<1.1&&me.pos.z<-6.9&&me.pos.z>-9.1){nar('A gente brincava aqui todo dia.',3.2);return true}}},
    {t:'🪵 Olhe a plaquinha de madeira',f(){if(touch(CH.plq,0.8)||me.pos.distanceTo(CH.plq)<1.7){nar('Alguém riscou o nome do Bolinha.',3.5);after(4.5,()=>{CH.swOn=true;nar('O balanço começou a balançar sozinho.',3.5)});return true}}},
    {t:'',f(){return CH.swOn}},
    {t:'🪢 Vá até o balanço',f(){if(me.pos.distanceTo(new V(6.8,1,-3))<2.6){CH.swOn=false;CH.swStop=true;$('wh').textContent='Silly…';tone([220,208],'sine',1.2,0.05,0.3);after(1.6,()=>{$('wh').textContent=''});after(2,()=>nar('Não tinha ninguém ali.',3.5));after(7,()=>nextChap());return true}}}],
-  tick(dt){const C=CH;if(!C.up&&me.pos.y>3.55&&Math.abs(me.pos.x)<1.1&&me.pos.z>-7.4&&me.pos.z<-5.2){C.up=0.6;H2.forEach(h=>{h.a=null});setGrip(0,0);setGrip(1,0);tone([440,523],'triangle',0.15,0.05)}
-   if(C.up>0){C.up-=dt;me.vel.set(0,0,0);me.pos.lerp(new V(me.pos.x,4.75,-8),Math.min(1,dt*6))}
+  tick(dt){const C=CH;if(!C.up&&me.pos.y>2.1&&Math.abs(me.pos.x)<1.1&&me.pos.z>-7.4&&me.pos.z<-5.2){C.up=0.6;H2.forEach(h=>{h.a=null});setGrip(0,0);setGrip(1,0);tone([440,523],'triangle',0.15,0.05)}
+   if(C.up>0){C.up-=dt;me.vel.set(0,0,0);me.pos.lerp(new V(me.pos.x,3.55,-8),Math.min(1,dt*6))}
    C.sw[0].rotation.x=Math.sin(clock*0.7)*0.03;if(C.swOn){C.sw[1].rotation.x=Math.sin(clock*2.1)*0.6;if(Math.random()<dt*0.7)noise(0.25,400,3,0.04)}else if(C.swStop)C.sw[1].rotation.x*=0.85}},
  {n:'Barulho',mus:5,dream:1,ownSafe:1,build(){setLook('#120818',[10,55],0.18,0.55,0.3);
    addBox(-3,-1,-3,3,0,4,L_('#3a2a48'));this.tiles=[];let x=0;for(let k=1;k<=46;k++){const z=-1-k*2.1,y=Math.sin(k*0.45)*0.6;x=Math.sin(k*0.3)*2.2;const c=k%2?'#4a3058':'#2a1a38';addBox(x-1.05,y-0.6,z-1.05,x+1.05,y,z+1.05,L_(c));this.tiles.push(new V(x,y,z))}
