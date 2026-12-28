@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gorila da Selva</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão, selvagem, tátil
+   IDEA: um cartucho de jogo de selva — a tela é a mata, os polegares são os braços do gorila
+   PICTURE: mata em camadas com luz dourada, gorila de punhos grandes no centro
+   COLOUR and TYPE: verde-floresta profundo, musgo, amarelo-banana como destaque; Lilita One + Nunito
+   LAYOUT: jogo em tela cheia, HUD no topo, um joystick em cada canto de baixo */
+:root{color-scheme:dark;--leaf:#12331f;--moss:#3f7a3a;--ban:#ffd23f;--ink:#f4f1e4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b2014;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:10px;justify-content:space-between;pointer-events:none;font-weight:800}
+.pill{background:rgba(8,24,14,.72);border:2px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-size:16px;white-space:nowrap}
+.pill b{color:var(--ban)}
+#btnR{pointer-events:auto;cursor:pointer;color:var(--ink);font:inherit;min-height:40px}
+.panel{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,18,10,.62);padding:20px}
+.card{background:linear-gradient(#1d4a2b,#12331f);border:3px solid #5d9a4b;border-radius:22px;padding:24px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+h1{font:400 clamp(34px,8vw,50px)/1.05 'Lilita One',Nunito,sans-serif;margin:0 0 8px;color:var(--ban);text-shadow:0 4px 0 #6b4a0e;text-wrap:balance}
+.card p{margin:8px 0;font-size:16px}
+.card .how{font-size:14px;opacity:.88;text-align:left;background:rgba(0,0,0,.2);border-radius:12px;padding:10px 14px}
+.go{margin-top:14px;font:400 24px 'Lilita One',sans-serif;background:var(--ban);color:#3b2a06;border:0;border-radius:16px;padding:12px 34px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #a07a12}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a07a12}
+.go:focus-visible,#btnR:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <span class="pill">🍌 <b id="nB">0</b>/<span id="tB">0</span></span>
+  <span class="pill">⏱ <b id="tm">0.0</b>s</span>
+  <button class="pill" id="btnR" aria-label="Reiniciar">↻ Reiniciar</button>
+</div>
+<div class="panel" id="start">
+  <div class="card">
+    <h1>Gorila da Selva</h1>
+    <p>Você não tem pernas — só dois braços fortes. Empurre o chão, agarre os troncos e se lance até a bandeira!</p>
+    <div class="how">
+      <b>Joystick esquerdo</b> = braço esquerdo<br>
+      <b>Joystick direito</b> = braço direito<br>
+      Encoste a mão no chão e <b>puxe para trás</b> para andar. Empurre para <b>baixo</b> e solte rápido para <b>pular</b>.<br>
+      No teclado: WASD e setas.
+    </div>
+    <button class="go" id="play">Jogar</button>
+  </div>
+</div>
+<div class="panel hide" id="end">
+  <div class="card">
+    <h1>Chegou!</h1>
+    <p id="res"></p>
+    <button class="go" id="again">Jogar de novo</button>
+  </div>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=0,H=0,DPR=1,SC=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;SC=Math.min(H/500,W/400)}
+addEventListener('resize',resize);resize();
+
+/* ---------- nível ---------- */
+// [x,y,w,h,tipo] g=chão p=plataforma t=tronco r=rocha
+const SOL=[
+ [-600,500,1400,500,'g'],[900,500,650,500,'g'],[1180,430,120,70,'r'],
+ [1760,520,560,500,'g'],[1610,410,100,22,'p'],
+ [2140,230,64,290,'t'],[2380,470,520,500,'g'],[2520,270,190,22,'p'],[2780,180,150,22,'p'],
+ [3060,500,1000,500,'g'],[3300,330,70,170,'r'],[3540,400,160,22,'p'],[-640,-400,60,900,'t']
+];
+const BAN0=[[300,450],[560,380],[1000,450],[1240,370],[1660,350],[1900,470],[2172,180],[2610,220],[2850,130],[3200,440],[3335,280],[3620,350]];
+const FLAG=3880,G=1300,L=74,R=26;
+const SH=[{x:-15,y:-6},{x:15,y:-6}];
+let st;window._st=()=>st;
+function reset(){
+ st={b:{x:120,y:440},v:{x:0,y:0},h:[mkH(),mkH()],ban:BAN0.map(p=>({x:p[0],y:p[1],got:0})),n:0,t:0,run:0,safe:{x:120,y:440},safeT:0,done:0,parts:[],hist:[],held:0};
+ $('tB').textContent=BAN0.length;$('nB').textContent=0;
+}
+function mkH(){return{x:0,y:0,a:null,n:null,tp:{x:0,y:0.25}}}
+
+/* ---------- entrada ---------- */
+const joy=[{id:null,ox:0,oy:0,x:0,y:0.25,act:0},{id:null,ox:0,oy:0,x:0,y:0.25,act:0}];
+const JR=62;
+cv.addEventListener('pointerdown',e=>{
+ e.preventDefault();const s=e.clientX<W/2?0:1,j=joy[s];if(j.id!==null)return;
+ j.id=e.pointerId;j.ox=e.clientX;j.oy=e.clientY;j.x=0;j.y=0;j.act=1;
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}
+});
+cv.addEventListener('pointermove',e=>{
+ for(const j of joy)if(j.id===e.pointerId){let dx=(e.clientX-j.ox)/JR,dy=(e.clientY-j.oy)/JR;const m=Math.hypot(dx,dy);
+  if(m>1){ // joystick segue o dedo
+   j.ox+=(dx/m)*(m-1)*JR;j.oy+=(dy/m)*(m-1)*JR;dx/=m;dy/=m}
+  j.x=dx;j.y=dy}
+});
+function up(e){for(const j of joy)if(j.id===e.pointerId){j.id=null;j.act=0;j.x=0;j.y=0.25}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const keys={};
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=0});
+function kv(u,d,l,r){const x=(keys[r]?1:0)-(keys[l]?1:0),y=(keys[d]?1:0)-(keys[u]?1:0);const m=Math.hypot(x,y);return m?{x:x/m,y:y/m}:null}
+
+/* ---------- física ---------- */
+function inside(px,py){for(const s of SOL)if(px>s[0]&&px<s[0]+s[2]&&py>s[1]&&py<s[1]+s[3])return s;return null}
+function surf(px,py,s){ // ponto na borda mais próxima + normal
+ const dl=px-s[0],dr=s[0]+s[2]-px,dt=py-s[1],db=s[1]+s[3]-py,m=Math.min(dl,dr,dt,db);
+ if(m===dt)return{x:px,y:s[1],n:{x:0,y:-1}};if(m===db)return{x:px,y:s[1]+s[3],n:{x:0,y:1}};
+ if(m===dl)return{x:s[0],y:py,n:{x:-1,y:0}};return{x:s[0]+s[2],y:py,n:{x:1,y:0}};
+}
+function step(dt){
+ const b=st.b,v=st.v,prev={x:b.x,y:b.y};
+ // alvos dos braços
+ const kin=[kv('KeyW','KeyS','KeyA','KeyD'),kv('ArrowUp','ArrowDown','ArrowLeft','ArrowRight')];
+ for(let i=0;i<2;i++){const h=st.h[i],j=joy[i];let tx=j.x,ty=j.y;if(kin[i]){tx=kin[i].x;ty=kin[i].y}
+  const k=Math.min(1,dt*22);h.pp={x:h.tp.x,y:h.tp.y};h.tp.x+=(tx-h.tp.x)*k;h.tp.y+=(ty-h.tp.y)*k}
+ // soltar mãos que puxam para fora da superfície
+ for(let i=0;i<2;i++){const h=st.h[i];if(!h.a)continue;
+  const d=(h.tp.x-h.pp.x)*h.n.x+(h.tp.y-h.pp.y)*h.n.y;
+  const far=Math.hypot(h.a.x-(b.x+SH[i].x),h.a.y-(b.y+SH[i].y))>L*1.25;
+  if(d>0.004||far)h.a=null}
+ const an=st.h.filter(h=>h.a);
+ if(an.length){
+  let sx=0,sy=0;st.h.forEach((h,i)=>{if(h.a){sx+=h.a.x-SH[i].x-h.tp.x*L;sy+=h.a.y-SH[i].y-h.tp.y*L}});
+  const tx=sx/an.length,ty=sy/an.length;b.x+=(tx-b.x)*0.85;b.y+=(ty-b.y)*0.85;
+  const rv={x:(b.x-prev.x)/dt,y:(b.y-prev.y)/dt};v.x+=(rv.x-v.x)*0.6;v.y+=(rv.y-v.y)*0.6;
+  st.hist.push({t:st.t,x:v.x,y:v.y});while(st.hist.length&&st.t-st.hist[0].t>0.14)st.hist.shift();st.held=1;
+ }else{if(st.held){st.held=0;let m=null;for(const q of st.hist)if(!m||q.x*q.x+q.y*q.y>m.x*m.x+m.y*m.y)m=q;if(m){v.x=m.x*1.1;v.y=m.y*1.1}st.hist=[]}
+  v.y+=G*dt;v.x*=1-0.15*dt;b.x+=v.x*dt;b.y+=v.y*dt}
+ const sp=Math.hypot(v.x,v.y);if(sp>950){v.x*=950/sp;v.y*=950/sp}
+ // corpo x blocos
+ let ground=0,gs=null;
+ for(const s of SOL){const qx=Math.max(s[0],Math.min(b.x,s[0]+s[2])),qy=Math.max(s[1],Math.min(b.y,s[1]+s[3]));
+  let dx=b.x-qx,dy=b.y-qy,d=Math.hypot(dx,dy);
+  if(d<R){if(d<1e-4){const p=surf(b.x,b.y,s);dx=p.n.x;dy=p.n.y;d=0;b.x=p.x;b.y=p.y}else{dx/=d;dy/=d}
+   b.x+=dx*(R-d);b.y+=dy*(R-d);const vn=v.x*dx+v.y*dy;if(vn<0){v.x-=vn*dx;v.y-=vn*dy}if(dy<-0.6){ground=1;gs=s}}}
+ if(ground&&!an.length)v.x*=Math.pow(0.02,dt);
+ // mãos livres
+ st.h.forEach((h,i)=>{const px=b.x+SH[i].x+h.tp.x*L,py=b.y+SH[i].y+h.tp.y*L;
+  if(h.a){h.x=h.a.x;h.y=h.a.y;return}
+  const s=inside(px,py);if(s){const p=surf(px,py,s);h.a={x:p.x,y:p.y};h.n=p.n;h.x=p.x;h.y=p.y;h.s=s;dust(p.x,p.y,4)}else{h.x=px;h.y=py}});
+ // ponto seguro: só em cima de chão ou plataforma, nunca na parede do buraco
+ if(!gs){const hh=st.h.find(h=>h.a&&h.s&&h.n&&h.n.y<-0.5);if(hh)gs=hh.s}
+ st.safeT+=dt;if(st.safeT>0.4&&gs&&b.y<540){const m=Math.min(40,gs[2]/2);st.safe={x:Math.max(gs[0]+m,Math.min(gs[0]+gs[2]-m,b.x)),y:gs[1]-R-8};st.safeT=0}
+ if(b.y>560+R*0.5){b.x=st.safe.x;b.y=st.safe.y;v.x=v.y=0;st.h.forEach(h=>h.a=null);st.t+=3;splash()}
+ // bananas
+ for(const n of st.ban)if(!n.got){const near=[b,...st.h].some(p=>Math.hypot(p.x-n.x,p.y-n.y)<34);
+  if(near){n.got=1;st.n++;$('nB').textContent=st.n;for(let k=0;k<10;k++)st.parts.push({x:n.x,y:n.y,vx:(Math.random()-.5)*300,vy:-Math.random()*300,l:.7,c:'#ffd23f'})}}
+ if(b.x>FLAG&&!st.done)finish();
+ st.parts.forEach(p=>{p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});st.parts=st.parts.filter(p=>p.l>0);
+}
+function dust(x,y,n){for(let k=0;k<n;k++)st.parts.push({x,y,vx:(Math.random()-.5)*160,vy:-Math.random()*120,l:.4,c:'#c9b38a'})}
+function splash(){for(let k=0;k<14;k++)st.parts.push({x:st.b.x,y:st.b.y,vx:(Math.random()-.5)*260,vy:-Math.random()*320,l:.6,c:'#7fd3e8'})}
+
+/* ---------- desenho ---------- */
+let cam={x:120,y:300};
+function draw(){
+ const b=st.b;cam.x+=(b.x+60-cam.x)*0.12;cam.y+=(Math.min(b.y-90,390)-cam.y)*0.08;
+ cx.setTransform(DPR,0,0,DPR,0,0);
+ const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#2f6f4a');sky.addColorStop(.55,'#9ccf72');sky.addColorStop(1,'#e8d77a');
+ cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+ // sol
+ cx.fillStyle='rgba(255,240,170,.55)';cx.beginPath();cx.arc(W*.78,H*.22,Math.min(W,H)*.12,0,7);cx.fill();
+ layer(.15,'#4c8a52',H*.62,180,90);layer(.3,'#2f6b3c',H*.7,140,110);layer(.5,'#1d4f2c',H*.8,110,130);
+ cx.save();cx.translate(W/2,H*.5);cx.scale(SC,SC);cx.translate(-cam.x,-cam.y);
+ // água
+ cx.fillStyle='#2b8fae';cx.fillRect(cam.x-W/SC,560,W*2/SC,600);
+ cx.fillStyle='rgba(255,255,255,.35)';for(let x=Math.floor((cam.x-W/SC)/60)*60;x<cam.x+W/SC;x+=60)cx.fillRect(x+(performance.now()/40%60),566,26,3);
+ for(const s of SOL)block(s);
+ // bandeira
+ cx.fillStyle='#6b4423';cx.fillRect(FLAG,330,8,170);cx.fillStyle='#ffd23f';cx.beginPath();cx.moveTo(FLAG+8,334);cx.lineTo(FLAG+70,354);cx.lineTo(FLAG+8,376);cx.fill();
+ const t=performance.now()/400;
+ for(const n of st.ban)if(!n.got)banana(n.x,n.y+Math.sin(t+n.x)*4);
+ gorilla();
+ for(const p of st.parts){cx.globalAlpha=Math.max(0,p.l*1.6);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,4,0,7);cx.fill()}cx.globalAlpha=1;
+ cx.restore();
+ sticks();
+}
+function layer(par,col,base,step,amp){cx.fillStyle=col;cx.beginPath();cx.moveTo(0,H);const off=cam.x*par*SC;
+ for(let x=-step;x<=W+step;x+=12){const wx=x+off;cx.lineTo(x,base-amp*SC*(.5+.3*Math.sin(wx/step)+.2*Math.sin(wx/(step*.37))))}cx.lineTo(W,H);cx.fill()}
+function block(s){const[x,y,w,h,k]=s;
+ if(k==='g'){cx.fillStyle='#5a3b22';cx.fillRect(x,y,w,h);cx.fillStyle='#4a2f1a';for(let i=x+20;i<x+w;i+=70)cx.fillRect(i,y+40+(i%3)*30,24,10);
+  cx.fillStyle='#4f9a3c';cx.fillRect(x,y-4,w,18);cx.fillStyle='#6cc04a';for(let i=x;i<x+w;i+=16){cx.beginPath();cx.moveTo(i,y-2);cx.lineTo(i+8,y-12);cx.lineTo(i+16,y-2);cx.fill()}}
+ else if(k==='p'){cx.fillStyle='#8a5a2b';rr(x,y,w,h,6);cx.fillStyle='#a87038';cx.fillRect(x+4,y+3,w-8,5);cx.fillStyle='#6cc04a';cx.fillRect(x,y-3,w,5)}
+ else if(k==='t'){cx.fillStyle='#6b4423';cx.fillRect(x,y,w,h);cx.fillStyle='#5a381c';for(let i=y+16;i<y+h;i+=34)cx.fillRect(x+8,i,w-16,6);
+  if(h<500){cx.fillStyle='#2f7a3a';for(let i=-2;i<3;i++){cx.beginPath();cx.ellipse(x+w/2+i*34,y-10-Math.abs(i)*-8,48,26,i*.3,0,7);cx.fill()}}}
+ else{cx.fillStyle='#7c7f86';rr(x,y,w,h,14);cx.fillStyle='#9a9ea6';rr(x+6,y+6,w-20,14,7);cx.fillStyle='#6cc04a';cx.fillRect(x+8,y-2,w-16,4)}}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fill()}
+function banana(x,y){cx.save();cx.translate(x,y);cx.rotate(-.4);cx.fillStyle='#ffd23f';cx.strokeStyle='#8a6410';cx.lineWidth=2;
+ cx.beginPath();cx.arc(0,-6,16,.35,2.8);cx.arc(0,-14,18,2.6,.5,true);cx.closePath();cx.fill();cx.stroke();cx.restore()}
+function gorilla(){const b=st.b;
+ // sombra
+ cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(b.x,b.y+R+2,22,5,0,0,7);cx.fill();
+ const face=Math.max(-1,Math.min(1,st.v.x/300));
+ st.h.forEach((h,i)=>{const sx=b.x+SH[i].x,sy=b.y+SH[i].y;const mx=(sx+h.x)/2+(i?8:-8),my=(sy+h.y)/2+6;
+  cx.strokeStyle='#2a2422';cx.lineWidth=15;cx.lineCap='round';cx.beginPath();cx.moveTo(sx,sy);cx.quadraticCurveTo(mx,my,h.x,h.y);cx.stroke()});
+ cx.fillStyle='#2f2926';cx.beginPath();cx.ellipse(b.x,b.y,R+2,R,0,0,7);cx.fill();
+ cx.fillStyle='#5b4c44';cx.beginPath();cx.ellipse(b.x+face*3,b.y+6,14,13,0,0,7);cx.fill();
+ const hx=b.x+face*6,hy=b.y-R+2;
+ cx.fillStyle='#2f2926';cx.beginPath();cx.arc(hx,hy,15,0,7);cx.fill();
+ cx.fillStyle='#7a665a';cx.beginPath();cx.ellipse(hx+face*3,hy+3,10,8,0,0,7);cx.fill();
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(hx-4+face*3,hy-3,3,0,7);cx.arc(hx+4+face*3,hy-3,3,0,7);cx.fill();
+ cx.fillStyle='#111';cx.beginPath();cx.arc(hx-4+face*4,hy-3,1.6,0,7);cx.arc(hx+4+face*4,hy-3,1.6,0,7);cx.fill();
+ cx.fillRect(hx-3+face*3,hy+4,6,1.6);
+ st.h.forEach(h=>{cx.fillStyle=h.a?'#4a3f3a':'#3b3330';cx.beginPath();cx.arc(h.x,h.y,h.a?11:10,0,7);cx.fill();
+  cx.fillStyle='#6d5d54';cx.beginPath();cx.arc(h.x,h.y-2,5,0,7);cx.fill()});
+}
+function sticks(){const dx=Math.max(80,Math.min(W/2-80,W*.17)),dy=H-110;
+ joy.forEach((j,i)=>{const bx=j.act?j.ox:(i?W-dx:dx),oy=j.act?j.oy:dy;
+  cx.globalAlpha=j.act?.55:.28;cx.fillStyle='#08180e';cx.beginPath();cx.arc(bx,oy,JR,0,7);cx.fill();
+  cx.strokeStyle='#ffd23f';cx.lineWidth=3;cx.stroke();
+  cx.globalAlpha=j.act?.9:.45;cx.fillStyle='#f4f1e4';cx.beginPath();cx.arc(bx+(j.act?j.x:0)*JR,oy+(j.act?j.y:0)*JR,26,0,7);cx.fill();
+  cx.globalAlpha=1;if(!j.act){cx.fillStyle='rgba(244,241,228,.7)';cx.font='800 13px Nunito,sans-serif';cx.textAlign='center';cx.fillText(i?'braço direito':'braço esquerdo',bx,oy+JR+18)}});
+}
+
+/* ---------- laço ---------- */
+let last=performance.now(),best=null;
+try{best=parseFloat(localStorage.getItem('gorila-best'))||null}catch(_){}
+function finish(){st.done=1;st.run=0;const tt=st.t;let rec='';
+ if(st.n===BAN0.length&&(best===null||tt<best)){best=tt;rec=' — novo recorde!';try{localStorage.setItem('gorila-best',tt)}catch(_){}}
+ $('res').innerHTML=`Tempo: <b>${tt.toFixed(1)}s</b><br>Bananas: <b>${st.n}/${BAN0.length}</b>${rec}`+(best!==null?`<br>Recorde (todas as bananas): <b>${best.toFixed(1)}s</b>`:'')+(st.n<BAN0.length?'<br><small>Pegue todas as bananas para valer recorde.</small>':'');
+ $('end').classList.remove('hide')}
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;
+ if(st.run){st.t+=dt;$('tm').textContent=st.t.toFixed(1);const n=Math.ceil(dt/0.008);for(let k=0;k<n;k++)step(dt/n)}
+ draw();requestAnimationFrame(loop)}
+function begin(){reset();st.run=1;$('start').classList.add('hide');$('end').classList.add('hide');last=performance.now()}
+$('play').onclick=begin;$('again').onclick=begin;$('btnR').onclick=begin;
+reset();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# APKs gerados e chaves de assinatura
+*.apk
+*.jks
+*.keystore
+.env
+node_modules/
