@@ -2964,7 +2964,7 @@ function sillyChar(o,me){const g=new THREE.Group(),col=COLS[o.c]||'#fff',sm=smMo
  if(me){torso.visible=false;tag.visible=false}
  scene.add(g);return{g,torso,arms,fists,tag,bub,pick,sw,sil:sm}}
 function silPose(e,m,sc){const sm=m.sil,fp=e.kind==='me'&&!cam3;sm.position.copy(e.pos).addScaledVector(UP,-0.86*sc);sm.rotation.y=e.yaw+Math.PI;sm.scale.setScalar(sc);
- sm.userData.bodyG.visible=!fp;smPoseArms(sm,e.hands);for(let i=0;i<2;i++){m.fists[i].position.copy(e.hands[i]);m.fists[i].rotation.y=e.yaw}}
+ sm.userData.bodyG.visible=!fp;for(const A of sm.userData.arms)A.up.visible=!fp;smPoseArms(sm,e.hands);for(let i=0;i<2;i++){m.fists[i].position.copy(e.hands[i]);m.fists[i].rotation.y=e.yaw}}
 function gorilla(o,me){if(o.s===7)return sillyChar(o,me);if(o.k!=null&&o.k<=-3)return monChar(o,me);if(o.s===1)return catChar(o,me);if(o.s===4)return dogChar(o,me);if(o.s===5)return lpChar(o,me);if(o.s===6)return ps1Char(o,me);if(o.s!==2)return macChar(o,me);const g=new THREE.Group(),col=COLS[o.c]||'#fff',fc=FURS[o.f]||FURS[0];const fur=M(fc),skin=M('#7a6452'),band=M(col);
  const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12),fur);body.scale.set(1.05,1,0.9);
  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),skin);chest.position.set(0,-0.02,-0.2);chest.scale.set(1,1,0.5);
