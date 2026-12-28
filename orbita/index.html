@@ -153,10 +153,18 @@ function segBlocked(a,b){const d=b.clone().sub(a);
   let u=(x.min[k]-a[k])/d[k],v=(x.max[k]-a[k])/d[k];if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1){ok=false;break}}if(ok)return true}
  for(const s of SPH){const t=Math.max(0,Math.min(1,s.c.clone().sub(a).dot(d)/d.lengthSq()));if(a.clone().addScaledVector(d,t).distanceTo(s.c)<s.r)return true}
  if(GH){for(let t=0.2;t<=1;t+=0.2){const p=a.clone().addScaledVector(d,t);if(p.y<GH(p.x,p.z)+0.2)return true}}return false}
+// mão: o ponto onde a linha ombro→mão encosta primeiro (não atravessa paredes grossas)
+function handHit(a,b){const d=b.clone().sub(a);let bt=1.0001,bn=null;
+ for(const x of BOX){let t0=-1e9,t1=1e9,nn=null,ok=true;for(const k of['x','y','z']){if(Math.abs(d[k])<1e-9){if(a[k]<x.min[k]||a[k]>x.max[k]){ok=false;break}continue}
+  let u=(x.min[k]-a[k])/d[k],v=(x.max[k]-a[k])/d[k],su=-1;if(u>v){[u,v]=[v,u];su=1}if(u>t0){t0=u;nn=new V(k==='x'?su:0,k==='y'?su:0,k==='z'?su:0)}t1=Math.min(t1,v);if(t0>t1){ok=false;break}}
+  if(ok&&t0>=0&&t0<bt&&nn){bt=t0;bn=nn}}
+ for(const sp of SPH){const f=a.clone().sub(sp.c),A=d.lengthSq(),Bq=2*f.dot(d),C=f.lengthSq()-sp.r*sp.r,D=Bq*Bq-4*A*C;if(D<0||C<0)continue;const t=(-Bq-Math.sqrt(D))/(2*A);if(t>=0&&t<bt){bt=t;bn=a.clone().addScaledVector(d,t).sub(sp.c).normalize()}}
+ if(GH){const ins=t=>{const q=a.clone().addScaledVector(d,t);return q.y<GH(q.x,q.z)};if(ins(Math.min(1,bt))&&!ins(0)){let lo=0,hi=Math.min(1,bt);for(let k=0;k<12;k++){const m=(lo+hi)/2;if(ins(m))hi=m;else lo=m}const q=a.clone().addScaledVector(d,hi);bt=hi;bn=ghN(q.x,q.z)}}
+ if(!bn||bt>1)return null;return{pt:a.clone().addScaledVector(d,bt),n:bn}}
 function gAt(p){for(const z of ZG)if(p.x>z.min.x&&p.x<z.max.x&&p.y>z.min.y&&p.y<z.max.y&&p.z>z.min.z&&p.z<z.max.z)return z.g;return Gw}
 function basis(yaw){return{f:new V(-Math.sin(yaw),0,-Math.cos(yaw)),r:new V(Math.cos(yaw),0,-Math.sin(yaw))}}
 function shoulder(i,B){return B.r.clone().multiplyScalar(i?0.34:-0.34).addScaledVector(UP,0.16).addScaledVector(B.f,0.08)}
-function handOff(j,i,B){const dn=L*(0.52+0.6*Math.max(0,j.y)),fw=-j.y*0.9*L;
+function handOff(j,i,B){const dn=L*(0.52+(j.y>0?0.6:1.0)*j.y),fw=-j.y*0.9*L;
  return B.r.clone().multiplyScalar((i?0.12:-0.12)+j.x*0.5*L).addScaledVector(UP,-dn).addScaledVector(B.f,fw)}
 
 /* ---------- gorila astronauta (low-poly, original) ---------- */
@@ -273,7 +281,7 @@ function stepMe(dt){const e=me,B=basis(yaw),prev=e.pos.clone();
   e.vel.y-=g0*dt;e.vel.multiplyScalar(1-0.02*dt);e.pos.addScaledVector(e.vel,dt)}
  const cap=g0<2?8:11;if(e.vel.length()>cap)e.vel.setLength(cap);
  const g=resolve(e.pos,e.vel);grounded=!!g;if(g&&!an){const k=Math.pow(0.3,dt);e.vel.x*=k;e.vel.z*=k}
- for(let i=0;i<2;i++){const h=H2[i],old=e.hands[i].clone();if(h.a){e.hands[i].copy(h.a)}else{const p=e.pos.clone().add(T[i]),s=pointSolid(p);
+ for(let i=0;i<2;i++){const h=H2[i],old=e.hands[i].clone();if(h.a){e.hands[i].copy(h.a)}else{const p=e.pos.clone().add(T[i]),s=handHit(e.pos.clone().add(shoulder(i,B)),p);
   const grab=s&&D[i].dot(B.f)<=0.0025&&D[i].dot(s.n)<=0.0025&&(s.n.y<=0.6||D[i].dot(B.f)<-0.8*dt||D[i].dot(s.n)<-0.8*dt);
   if(grab){h.a=s.pt;h.n=s.n;h.push=null;h.age=0;e.hands[i].copy(s.pt);if(clock-(h.snd||0)>0.12){h.snd=clock;tapSnd(e.vel.length())}}else e.hands[i].copy(s?s.pt:p)}
   e.hv[i].copy(e.hands[i]).sub(old).divideScalar(dt)}
