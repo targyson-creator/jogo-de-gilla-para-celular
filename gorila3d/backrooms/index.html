@@ -56,6 +56,7 @@ h1{font:400 clamp(24px,5vw,38px)/1 'Lilita One',Nunito,sans-serif;margin:0;color
 .m-ham small{display:block}
 .m-gat{background:linear-gradient(160deg,#ffd1e8,#ffb98a 60%,#ffe8a8);grid-column:1/-1;color:#5a2e1e}.m-gat b{color:#b0306a}.m-gat small{display:block}
 .m-gilla{background:linear-gradient(160deg,#efe39a,#cdb95c 55%,#8a7334);border-color:#fff3b0;grid-column:1/-1}.m-gilla small{display:block}
+.m-lowp{background:linear-gradient(160deg,#7fd36a,#3f9b3a 55%,#2a6f8f);border-color:#c9f5b0;grid-column:1/-1}.m-lowp small{display:block}
 .m-base{background:linear-gradient(160deg,#c8c7cc,#8f8e94 60%,#6f8fb8);border-color:#e8e8ee;grid-column:1/-1;color:#fff}.m-base b{color:#fff;text-shadow:0 2px 0 #3a3a48}.m-base small{display:block}
 .m-rave{background:linear-gradient(160deg,#ff2bd6,#5a1bff 55%,#00b8e6);border-color:#ff8af0;grid-column:1/-1;color:#fff}.m-rave b{color:#fff;text-shadow:0 2px 0 #3a0a6a}.m-rave small{display:block}
 .m-gil{background:linear-gradient(160deg,#3a0a0e,#120608 60%,#000);border-color:#8a1a1a;grid-column:1/-1;color:#fff4e8}.m-gil b{color:#ff4a4a}.m-gil small{display:block}
@@ -183,6 +184,7 @@ h1{background:linear-gradient(180deg,#fff3a8 0%,#f2d24b 45%,#e8a21a 100%);-webki
    <div class="maps">
     <button class="map m-salas" data-w="s" aria-pressed="true"><b>Salas Amarelas</b><small>Labirinto ENORME de salas amarelas: piscina, sala de festa, sala escura, estacionamento e mais. Chat, reações e 12 missões que liberam chapéus.</small><span class="on" id="onS">⭐ 0/8</span></button>
     <button class="map m-gilla" data-w="q" aria-pressed="false"><b>Backrooms do Gilla 🟨</b><small>O mapa das backrooms do Gilla: labirinto, escritório, sala dourada, sala afundada e rampa. Feito pelo criador do Gilla!</small><span class="on" id="onQ">👥 0 online</span></button>
+    <button class="map m-lowp" data-w="f" aria-pressed="false"><b>Floresta Low Poly 🔺</b><small>Tudo feito de triângulos! Árvores de origami, casa na árvore com ponte, caverna de cristais, pedras pra escalar e um laguinho.</small><span class="on" id="onF">👥 0 online</span></button>
     <button class="map m-mina" data-w="m" aria-pressed="false"><b>Caverna de Cristal 💎</b><small>Quebre cristais com a picareta, encha a mochila, venda no acampamento e compre picaretas melhores.</small><span class="on" id="onM">🪙 0</span></button>
     <button class="map m-ham" data-w="h" aria-pressed="false"><b>Caixa de Hamster 🐹</b><small>4 andares: roda, restaurante, jogo da velha, tobogã e mais.</small><span class="on" id="onH">👥 0</span></button>
     <button class="map m-drm" data-w="d" aria-pressed="false"><b>???</b><small>NÃO ENTRE</small><span class="on" id="onD">👁️ 0</span></button>
@@ -438,7 +440,7 @@ const BAGS=[{n:15,p:0},{n:30,p:60},{n:50,p:260}];
 const ORES=[{n:'Quartzo',c:'#dff1ff',hp:3,v:1,t:0},{n:'Ametista',c:'#a45cff',hp:4,v:3,t:0},{n:'Citrino',c:'#ffa53a',hp:6,v:6,t:1},{n:'Esmeralda',c:'#2fe07a',hp:9,v:12,t:2},{n:'Safira',c:'#2f7bff',hp:12,v:25,t:3},{n:'Rubi',c:'#ff2f5a',hp:18,v:60,t:4}];
 const old=LS('salas-rp',{});
 const P=Object.assign({n:'Gorila '+(10+Math.floor(Math.random()*89)),c:Math.floor(Math.random()*6),h:0,f:0,o:0,w:'s'},old,LS('gl-player',{}));
-P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7||P.s===8||P.s===9||P.s===10?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j'&&P.w!=='b'&&P.w!=='q')P.w='s';
+P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7||P.s===8||P.s===9||P.s===10?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j'&&P.w!=='b'&&P.w!=='q'&&P.w!=='f')P.w='s';
 const CFG=Object.assign({mus:LS('salas-rp-mus','missão'),vol:45,sfx:1,gore:0,sens:100,joy:60,gfx:1,cam:0,arm:65,bud:1},LS('gl-cfg',{}));CFG.arm=Math.max(30,Math.min(150,+CFG.arm||65));
 const MINE=Object.assign({coins:0,pick:0,bag:0,inv:[0,0,0,0,0,0]},LS('gl-mina',{}));
 let started=false;const saveP=()=>SS('gl-player',P),saveC=()=>SS('gl-cfg',CFG),saveM=()=>SS('gl-mina',MINE);
@@ -3085,7 +3087,7 @@ const look5=o=>[o.c,o.n,o.h,o.f,o.o,o.k,o.s,o.v|0].join('|');
 function mkEnt(kind,o){const e={kind,o:Object.assign({},o),key:look5(o),pos:new V(),vel:new V(),yaw:0,hands:[new V(),new V()],bubT:0,m:gorilla(o,kind==='me')};ents.push(e);return e}
 function dropEnt(e){scene.remove(e.m.g);if(e.sh)scene.remove(e.sh);const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)}
 function spawn(e){const s=SPAWNS[Math.floor(Math.random()*SPAWNS.length)];e.pos.set(s[0]+Math.random()-.5,s[1],s[2]+Math.random()-.5);e.vel.set(0,0,0);
- e.yaw=world==='s'?Math.atan2(e.pos.x-cs(5),e.pos.z-cs(5)):world==='p'||world==='r'||world==='j'||world==='b'||world==='q'?(s[3]||0):Math.atan2(e.pos.x,e.pos.z)}
+ e.yaw=world==='s'?Math.atan2(e.pos.x-cs(5),e.pos.z-cs(5)):world==='p'||world==='r'||world==='j'||world==='b'||world==='q'||world==='f'?(s[3]||0):Math.atan2(e.pos.x,e.pos.z)}
 let me=null,cam3=!!CFG.cam,prev=null;
 
 /* ---------- entrada ---------- */
@@ -3205,6 +3207,7 @@ function renderMis(){$('stars').textContent='⭐ '+stars()+'/'+MIS.length;
  if(world==='j'){$('mis').innerHTML=valeMis();return}
  if(world==='b'){$('mis').innerHTML=bpMis();return}
  if(world==='q'){$('mis').innerHTML=gillaMis();return}
+ if(world==='f'){$('mis').innerHTML=lowPolyMis();return}
  if(world==='d'){$('mis').innerHTML='<h2>???</h2><ul><li>NÃO ENTRE na casinha.</li><li>As portas brancas levam para outras portas.</li><li>🟥 NÃO abra a porta vermelha. Se abrir… corra.</li><li>Tem uma porta no alto da escada.</li><li>O olho está sempre olhando.</li></ul><small>você não devia estar aqui</small>';return}
  if(world==='h'){$('mis').innerHTML='<h2>Caixa de Hamster 🐹</h2><ul><li><b>Térreo:</b> gire a roda gigante com a mão, beba no bebedouro, mexa no comedouro, visite o hamster na casinha e pule no pula-pula.</li><li><b>1º andar · Lojinha:</b> chegue perto do balcão, escolha a comida no cardápio do hamster e levante ela até a boca. Comidas: <b>'+eaten+'</b></li><li><b>2º andar · Jogos:</b> jogo da velha (online!), xilofone e tambores.</li><li><b>3º andar · Terraço:</b> sino, cama elástica e a entrada do tobogã.</li><li><b>Tubo turbo:</b> entre no tubo laranja do térreo para subir até o terraço.</li></ul><small>Suba pelas escadas coloridas com as mãos.</small>';return}
  if(world==='m'){$('mis').innerHTML='<h2>Caverna de Cristal</h2><ul>'+ORES.map((o,i)=>`<li>${o.n}: <b>${MINE.inv[i]}</b> na mochila <small>(vale 🪙 ${o.v}${o.t?', picareta de '+PICKS[o.t].n:''})</small></li>`).join('')+'</ul><small>Bata nos cristais balançando a mão direita (a da picareta). Venda no carrinho do acampamento e compre melhorias nos botões da loja.</small>';return}
@@ -3221,7 +3224,7 @@ let sb=null,sbCh=null,sbOk=false,sbT=0;const myId=Math.random().toString(36).sli
 function onPeers(ch){applyPeers(ch.peers.filter(p=>!p.isMe&&p.kind==='viewer').map(p=>({peer:p.peer,pr:p.presence||{}})))}
 let lastCnt='';
 function applyPeers(list){lastList=list;
- const cnt={s:0,m:0,h:0,d:0,g:0,p:0,a:0,r:0,j:0,b:0,q:0};for(const{pr}of list)if(Array.isArray(pr.p)&&(pr.w==='s'||pr.w==='m'||pr.w==='h'||pr.w==='d'||pr.w==='g'||pr.w==='p'||pr.w==='a'||pr.w==='r'||pr.w==='j'||pr.w==='b'||pr.w==='q'))cnt[pr.w]++;
+ const cnt={s:0,m:0,h:0,d:0,g:0,p:0,a:0,r:0,j:0,b:0,q:0,f:0};for(const{pr}of list)if(Array.isArray(pr.p)&&(pr.w==='s'||pr.w==='m'||pr.w==='h'||pr.w==='d'||pr.w==='g'||pr.w==='p'||pr.w==='a'||pr.w==='r'||pr.w==='j'||pr.w==='b'||pr.w==='q'||pr.w==='f'))cnt[pr.w]++;
  const ck=cnt.s+','+cnt.m+','+cnt.h+','+cnt.d+','+stars()+','+MINE.coins;if(ck!==lastCnt||!started){lastCnt=ck;menuCounts(cnt)}
  const live=new Set();
  for(const{peer,pr}of list){if(!Array.isArray(pr.p)||!started||pr.w!==world)continue;live.add(peer);if(world==='h'&&pr.tt)ttMerge(pr.tt);
@@ -3236,7 +3239,7 @@ function applyPeers(list){lastList=list;
  for(const[k,r]of remote)if(!live.has(k)){toast(r.o.n+' saiu');dropEnt(r);remote.delete(k)}
  {const t='👥 '+(remote.size+1);if($('pl').textContent!==t)$('pl').textContent=t}
 }
-function menuCounts(cnt){$('onS').textContent=`⭐ ${stars()}/${MIS.length} · 👥 ${cnt.s} online`;$('onM').textContent=`🪙 ${MINE.coins} · 👥 ${cnt.m} online`;$('onH').textContent=`👥 ${cnt.h||0} online`;$('onD').textContent=`👁️ ${cnt.d||0}`;$('onG').textContent=`👥 ${cnt.g||0} online`;$('onP').textContent=`🏁 ${(LS('gl-pk',{}).cp||[]).length}/5 · 👥 ${cnt.p||0} online`;if($('onJ'))$('onJ').textContent=`🎁 ${vlCount()}/11 · 👥 ${cnt.j||0} online`;if($('onR'))$('onR').textContent=`🪩 ${raveDone()}/6 · 👥 ${cnt.r||0} online`;if($('onB'))$('onB').textContent=`👥 ${cnt.b||0} online`;if($('onQ'))$('onQ').textContent=`👥 ${cnt.q||0} online`;if($('onA'))$('onA').textContent=`😱 Lv ${LS('gl-terror',{}).lvl||1} · 👥 ${cnt.a||0} online`;
+function menuCounts(cnt){$('onS').textContent=`⭐ ${stars()}/${MIS.length} · 👥 ${cnt.s} online`;$('onM').textContent=`🪙 ${MINE.coins} · 👥 ${cnt.m} online`;$('onH').textContent=`👥 ${cnt.h||0} online`;$('onD').textContent=`👁️ ${cnt.d||0}`;$('onG').textContent=`👥 ${cnt.g||0} online`;$('onP').textContent=`🏁 ${(LS('gl-pk',{}).cp||[]).length}/5 · 👥 ${cnt.p||0} online`;if($('onJ'))$('onJ').textContent=`🎁 ${vlCount()}/11 · 👥 ${cnt.j||0} online`;if($('onR'))$('onR').textContent=`🪩 ${raveDone()}/6 · 👥 ${cnt.r||0} online`;if($('onB'))$('onB').textContent=`👥 ${cnt.b||0} online`;if($('onQ'))$('onQ').textContent=`👥 ${cnt.q||0} online`;if($('onF'))$('onF').textContent=`👥 ${cnt.f||0} online`;if($('onA'))$('onA').textContent=`😱 Lv ${LS('gl-terror',{}).lvl||1} · 👥 ${cnt.a||0} online`;
  if(!started)$('net').textContent=(room||sbOk)?`Online: ${cnt.s+cnt.m+(cnt.h||0)} jogando agora`:$('net').textContent}
 let peersDirty=false;
 function sbList(){peersDirty=false;const now=performance.now();for(const[k,v]of sbPeers)if(now-v.t>5000)sbPeers.delete(k);applyPeers([...sbPeers].map(([peer,v])=>({peer,pr:v.pr})))}
@@ -3997,6 +4000,80 @@ function buildGilla(){
 function gillaTick(dt){if(GILLA_FL)GILLA_FL.visible=Math.sin(clock*13)+Math.sin(clock*7.3)>-1.3}
 function gillaMis(){return `<h3>🟨 Backrooms do Gilla</h3><p>O mapa das backrooms feito pelo criador do Gilla! Tem labirinto, escritório, sala dourada, sala afundada e uma rampa.</p><p>Explore tudo com os amigos e escale os móveis com as mãos.</p>`}
 
+/* ---------- mapa 11: Floresta Low Poly (tudo feito de triângulos, cores lisas) ---------- */
+let LP_CR=[];
+function buildLowPoly(){
+ HALF=42;HT=40;seed=4242;CEIL=null;FALLY=-6;
+ scene.background=new THREE.Color('#8fd3ff');scene.fog=new THREE.Fog('#bfe6ff',45,110);
+ hemi.color.set('#ffffff');hemi.groundColor.set('#6b8a4a');hemi.intensity=0.7;amb.color.set('#ffffff');amb.intensity=0.18;key.color.set('#fff4dc');key.intensity=0.85;key.position.set(18,30,10);
+ const r=()=>rnd(),FL=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true}),BX=(x0,y0,z0,x1,y1,z1)=>BOX.push({min:new V(Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1)),max:new V(Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1))});
+ // um pouquinho de "grão" nas cores, pixelado
+ const grain=tex(32,(x,s)=>{for(let i=0;i<s;i++)for(let j=0;j<s;j++){const v=225+Math.random()*30|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(i,j,1,1)}});grain.magFilter=THREE.NearestFilter;grain.minFilter=THREE.NearestFilter;
+ const FLT=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true,map:grain});
+ // ----- chão: grade de triângulos com morrinhos, lago e paredões em volta -----
+ const GS=2,N=Math.round(2*HALF/GS),N1=N+1,H=new Float32Array(N1*N1);
+ const POND=[-15,12,7.5],CAVE=[-22,-20];
+ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-HALF+i*GS,z=-HALF+j*GS;let h=Math.sin(x*0.17)*0.5+Math.cos(z*0.21+1)*0.45+Math.sin((x+z)*0.11)*0.6+(r()-0.5)*0.35;
+  const d=Math.max(Math.abs(x),Math.abs(z));if(d>32)h+=Math.min(14,(d-32)*1.6)+r()*1.2;
+  const pd=Math.hypot(x-POND[0],z-POND[1]);if(pd<POND[2])h-=1.6*(1-pd/POND[2])+0.4;
+  if(Math.hypot(x,z+6)<5)h=h*0.25;
+  if(i===0||j===0||i===N||j===N)h=Math.max(h,18);H[j*N1+i]=h}
+ const hAt=(i,j)=>H[j*N1+i];
+ GH=(x,z)=>{let u=(x+HALF)/GS,v=(z+HALF)/GS;u=Math.max(0,Math.min(N-1e-4,u));v=Math.max(0,Math.min(N-1e-4,v));const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j;
+  const a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1);return fu>fv?a+(b-a)*fu+(d-b)*fv:a+(d-c)*fu+(c-a)*fv};
+ {const P=[],C=[],U=[],col=new THREE.Color();
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x0=-HALF+i*GS,z0=-HALF+j*GS,x1=x0+GS,z1=z0+GS,a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1);
+   for(const t of[[[x0,a,z0],[x1,d,z1],[x1,b,z0]],[[x0,a,z0],[x0,c,z1],[x1,d,z1]]]){const hy=(t[0][1]+t[1][1]+t[2][1])/3,sl=Math.max(Math.abs(t[0][1]-t[1][1]),Math.abs(t[1][1]-t[2][1]),Math.abs(t[0][1]-t[2][1]));
+    if(sl>1.6||hy>4)col.set(r()<0.5?'#9a8f84':'#8a8076');else if(hy<-0.9)col.set('#c9b98a');else col.set(['#5fb84a','#58ad44','#67c152','#52a33f'][r()*4|0]);
+    for(const q of t){P.push(q[0],q[1],q[2]);C.push(col.r,col.g,col.b);U.push(q[0]*0.25,q[2]*0.25)}}}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,map:grain})))}
+ // lago
+ {const w=new THREE.Mesh(new THREE.CircleGeometry(POND[2]-0.6,10),new THREE.MeshLambertMaterial({color:'#4fb3e8',transparent:true,opacity:0.8,flatShading:true}));w.rotation.x=-Math.PI/2;w.position.set(POND[0],-0.75,POND[1]);scene.add(w)}
+ // ----- peças low poly -----
+ const mTrunk=FLT('#7a4a2a'),mLeaf=[FLT('#3f9b3a'),FLT('#4caf3f'),FLT('#2f8a3a')],mRock=FLT('#8d8d93'),mRock2=FLT('#76767e'),mWood=FLT('#c08a4e'),mWood2=FLT('#9c6a38');
+ const gTrunk=new THREE.CylinderGeometry(0.28,0.4,1,6),gLeaf=new THREE.IcosahedronGeometry(1,0),gCone=new THREE.ConeGeometry(1,1,6),gRock=new THREE.DodecahedronGeometry(1,0);
+ const add=(geo,mat,x,y,z,sx,sy,sz,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.y=ry;scene.add(m);return m};
+ const tree=(x,z,s,pine)=>{const y=GH(x,z),th=(pine?2.2:2.8)*s;add(gTrunk,mTrunk,x,y+th/2,z,s,th,s,r()*3);BX(x-0.3*s,y,z-0.3*s,x+0.3*s,y+th,z+0.3*s);
+  if(pine){for(let k=0;k<3;k++){const rr=(1.7-k*0.45)*s,hh=1.6*s;add(gCone,mLeaf[2],x,y+th+k*1.0*s+hh/2-0.3*s,z,rr,hh,rr,r()*3)}BX(x-0.9*s,y+th,z-0.9*s,x+0.9*s,y+th+1.6*s,z+0.9*s)}
+  else{const rr=1.6*s;add(gLeaf,mLeaf[r()*2|0],x,y+th+rr*0.7,z,rr,rr*0.9,rr,r()*3);add(gLeaf,mLeaf[r()*2|0],x+0.6*s,y+th+rr*1.2,z-0.3*s,rr*0.6,rr*0.6,rr*0.6,r()*3);const q=rr*0.72;BX(x-q,y+th+rr*0.7-q,z-q,x+q,y+th+rr*0.7+q,z+q)}};
+ const rock=(x,z,s)=>{const y=GH(x,z);add(gRock,r()<0.5?mRock:mRock2,x,y+s*0.45,z,s*1.1,s*0.8,s,r()*3).rotation.x=r()*0.5;const q=s*0.82;BX(x-q,y-0.3,z-q,x+q,y+s*1.0,z+q)};
+ // ----- casa na árvore com ponte -----
+ const TH1=[8,6],TH2=[20,4];const y1=GH(...TH1)+6,y2=GH(...TH2)+6;
+ for(const[[tx,tz],py]of[[TH1,y1],[TH2,y2]]){const gy=GH(tx,tz);add(new THREE.CylinderGeometry(0.9,1.2,1,7),mTrunk,tx,gy+(py+6-gy)/2,tz,1,py+6-gy,1);BX(tx-0.9,gy,tz-0.9,tx+0.9,py+6,tz+0.9);
+  add(gLeaf,mLeaf[0],tx,py+6.5,tz,4.2,3.2,4.2,0.4);add(gLeaf,mLeaf[1],tx+2,py+5,tz+1.5,2.5,2,2.5,1);add(gLeaf,mLeaf[1],tx-2.2,py+5.4,tz-1,2.3,1.9,2.3,2);
+  add(new THREE.BoxGeometry(6,0.35,6),mWood,tx,py-0.175,tz,1,1,1);BX(tx-3,py-0.35,tz-3,tx+3,py,tz+3);
+  for(const[ex,ez,w,d]of[[0,-3,6,0.15],[-3,0,0.15,6],[0,3,6,0.15]]){add(new THREE.BoxGeometry(w,0.12,d),mWood2,tx+ex,py+0.95,tz+ez,1,1,1);BX(tx+ex-w/2,py,tz+ez-d/2,tx+ex+w/2,py+1,tz+ez+d/2);
+   for(let k=-2;k<=2;k+=2)add(new THREE.BoxGeometry(0.15,1,0.15),mWood2,tx+ex+(w>1?k*1.4:0),py+0.5,tz+ez+(d>1?k*1.4:0),1,1,1)}
+  // degraus no tronco (lado de -z) pra subir com as mãos
+  for(let yy=gy+0.7;yy<py-0.4;yy+=0.75){add(new THREE.BoxGeometry(1.1,0.16,0.45),mWood2,tx,yy,tz-1.15,1,1,1);BX(tx-0.55,yy-0.08,tz-1.4,tx+0.55,yy+0.08,tz-0.9)}}
+ {const xa=TH1[0]+3,xb=TH2[0]-3,za=TH1[1],zb=TH2[1],L=Math.hypot(xb-xa,zb-za),n=Math.round(L/0.5);
+  for(let k=0;k<n;k++){const t=(k+0.5)/n,x=xa+(xb-xa)*t,z=za+(zb-za)*t,yy=y1+(y2-y1)*t-Math.sin(t*Math.PI)*0.35;add(new THREE.BoxGeometry(0.42,0.12,1.5),k%2?mWood:mWood2,x,yy-0.06,z,1,1,1,Math.atan2(xb-xa,zb-za)+Math.PI/2);BX(x-0.3,yy-0.3,z-0.8,x+0.3,yy,z+0.8)}}
+ // ----- caverna de cristais (sala de pedra com entrada) -----
+ {const[cx,cz]=CAVE,fy=GH(cx,cz)-0.2,W=9,D=9,Hh=4.2;
+  const wall=(x0,z0,x1,z1)=>{const w=Math.abs(x1-x0),d=Math.abs(z1-z0);add(new THREE.BoxGeometry(w,Hh,d),mRock2,(x0+x1)/2,fy+Hh/2,(z0+z1)/2,1,1,1);BX(x0,fy-2,z0,x1,fy+Hh,z1)};
+  wall(cx-W/2,cz-D/2,cx+W/2,cz-D/2+0.8);wall(cx-W/2,cz-D/2,cx-W/2+0.8,cz+D/2);wall(cx+W/2-0.8,cz-D/2,cx+W/2,cz+D/2);wall(cx-W/2,cz+D/2-0.8,cx-1.6,cz+D/2);wall(cx+1.6,cz+D/2-0.8,cx+W/2,cz+D/2);
+  add(new THREE.BoxGeometry(W+0.4,0.8,D+0.4),mRock,cx,fy+Hh+0.4,cz,1,1,1);BX(cx-W/2,fy+Hh,cz-D/2,cx+W/2,fy+Hh+0.8,cz+D/2);
+  {const fl=new THREE.Mesh(new THREE.BoxGeometry(W-1.6,0.3,D-1.6),FLT('#5a5560'));fl.position.set(cx,fy+0.05,cz);scene.add(fl);BX(cx-W/2,fy-2,cz-D/2,cx+W/2,fy+0.2,cz+D/2)}
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2;add(gRock,k%2?mRock:mRock2,cx+Math.cos(a)*5.2,fy+Hh-0.3+r()*0.8,cz+Math.sin(a)*5.2,2.2+r(),1.6+r()*0.6,2.2+r(),r()*3)}
+  add(gRock,mRock,cx,fy+Hh+1.2,cz,3.5,1.6,3.5,0.3);
+  const CC=['#38e8d8','#b070ff','#ff70c8','#70a8ff'],gCr=new THREE.OctahedronGeometry(1,0);LP_CR=[];
+  for(let k=0;k<14;k++){const a=r()*Math.PI*2,rad=1.4+r()*2.2,x=cx+Math.cos(a)*rad,z=cz-0.8+Math.sin(a)*rad*0.8,s=0.35+r()*0.45,c=CC[k%4];
+   const m=new THREE.Mesh(gCr,new THREE.MeshBasicMaterial({color:c}));m.position.set(x,fy+0.2+s*1.1,z);m.scale.set(s*0.6,s*1.6,s*0.6);m.rotation.set(r()*0.4,r()*3,r()*0.4);scene.add(m);LP_CR.push(m);BX(x-s*0.45,fy,z-s*0.45,x+s*0.45,fy+0.2+s*2.4,z+s*0.45)}
+  for(let k=0;k<5;k++){const m=new THREE.Mesh(gCr,new THREE.MeshBasicMaterial({color:CC[k%4]}));m.position.set(cx-3+k*1.5,fy+Hh-0.35,cz-2+(k%2)*2);m.scale.set(0.25,0.7,0.25);m.rotation.x=Math.PI;scene.add(m);LP_CR.push(m)}}
+ // ----- deque de começo -----
+ {const y=GH(0,-6);add(new THREE.BoxGeometry(5,0.3,5),mWood,0,y+0.15,-6,1,1,1);BX(-2.5,y-1,-8.5,2.5,y+0.3,-3.5);
+  for(let k=-2;k<=2;k++)add(new THREE.BoxGeometry(0.06,0.02,5),mWood2,k,y+0.31,-6,1,1,1)}
+ // ----- árvores e pedras espalhadas -----
+ const free=(x,z,m)=>Math.hypot(x,z+6)>4+m&&Math.hypot(x-TH1[0],z-TH1[1])>5+m&&Math.hypot(x-TH2[0],z-TH2[1])>5+m&&Math.hypot(x-(TH1[0]+TH2[0])/2,z-(TH1[1]+TH2[1])/2)>3+m&&Math.hypot(x-POND[0],z-POND[1])>POND[2]+m&&Math.hypot(x-CAVE[0],z-CAVE[1])>7.5+m&&Math.max(Math.abs(x),Math.abs(z))<31;
+ const pts=[];for(let k=0;k<400&&pts.length<46;k++){const x=(r()-0.5)*64,z=(r()-0.5)*64;if(!free(x,z,1.5)||pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<4))continue;pts.push([x,z]);tree(x,z,0.8+r()*0.6,r()<0.35)}
+ for(let k=0;k<200&&k<200;k++){const x=(r()-0.5)*62,z=(r()-0.5)*62;if(!free(x,z,1)||pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.5))continue;pts.push([x,z]);rock(x,z,0.5+r()*1.3);if(pts.length>70)break}
+ // pedras grandonas pra escalar perto do paredão
+ for(const[x,z,s]of[[26,-24,2.6],[28,-20,2],[-28,20,2.4],[24,26,2.8],[-6,-28,2.2]])rock(x,z,s);
+ SPAWNS=[[0,GH(0,-6)+1.6,-6,0],[-1.2,GH(0,-6)+1.6,-5,0],[1.2,GH(0,-6)+1.6,-7,0]]}
+function lowPolyTick(dt){for(let i=0;i<LP_CR.length;i++){const m=LP_CR[i];m.rotation.y+=dt*0.4*(i%2?1:-1)}}
+function lowPolyMis(){return `<h3>🔺 Floresta Low Poly</h3><p>Tudo feito de triângulos! Explore a floresta, suba os degraus do tronco até a casa na árvore e atravesse a ponte.</p><p>💎 Ache a caverna de cristais, 💧 o laguinho e as pedras grandonas perto do paredão.</p>`}
+
 /* ---------- mapa 9: Plano Livre (um chão cinza enorme e liso, pra brincar à vontade) ---------- */
 function buildBase(){
  HALF=128;HT=80;seed=9090;GH=()=>0;
@@ -4340,7 +4417,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(ride)rideTick(dt);else{const n=Math.min(5,Math.ceil(dt/0.008));for(let k=0;k<n;k++)stepMe(dt/n)}
   const a=1-Math.exp(-dt*14);
   for(const r of remote.values())if(r.tp){r.pos.lerp(r.tp,a);let d=r.ty-r.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));r.yaw+=d*a;r.hands[0].lerp(r.th[0],a);r.hands[1].lerp(r.th[1],a)}
-  net();if(world==='s')missions(dt);else if(world==='h')hamsterTick(dt);else if(world==='d')dreamTick(dt);else if(world==='g')gatoTick(dt);else if(world==='p')parkourTick(dt);else if(world==='a')terTick(dt);else if(world==='r')raveTick(dt);else if(world==='j')valeTick(dt);else if(world==='b'){}else if(world==='q')gillaTick(dt);else mining(dt);musTick(dt);budTick(dt);
+  net();if(world==='s')missions(dt);else if(world==='h')hamsterTick(dt);else if(world==='d')dreamTick(dt);else if(world==='g')gatoTick(dt);else if(world==='p')parkourTick(dt);else if(world==='a')terTick(dt);else if(world==='r')raveTick(dt);else if(world==='j')valeTick(dt);else if(world==='b'){}else if(world==='q')gillaTick(dt);else if(world==='f')lowPolyTick(dt);else mining(dt);musTick(dt);budTick(dt);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
   if((logT-=dt)<=0){logT=0.5;for(const d of $('log').children){const o=now-d.t>14000?'0':'1';if(d.style.opacity!==o)d.style.opacity=o}}
   if(peersDirty&&(peerT-=dt)<=0){peerT=0.1;sbList()}
@@ -4360,11 +4437,11 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(started)motesTick(dt,now);vrRender();sticks();requestAnimationFrame(frame)}
 function begin(){P.n=clean($('nm').value.trim()||P.n);saveP();
  world=P.w;if(preview){dropEnt(preview);preview=null}
- if(world==='m')buildMina();else if(world==='h')buildHamster();else if(world==='d')buildDream();else if(world==='g')buildGato();else if(world==='p')buildParkour();else if(world==='a')buildTerror();else if(world==='r')buildRave();else if(world==='j')buildVale();else if(world==='b')buildBase();else if(world==='q')buildGilla();else buildSalas();
+ if(world==='m')buildMina();else if(world==='h')buildHamster();else if(world==='d')buildDream();else if(world==='g')buildGato();else if(world==='p')buildParkour();else if(world==='a')buildTerror();else if(world==='r')buildRave();else if(world==='j')buildVale();else if(world==='b')buildBase();else if(world==='q')buildGilla();else if(world==='f')buildLowPoly();else buildSalas();
  setSC(world==='g'&&P.s!==1&&P.s!==4?GSC:1);me=mkEnt('me',myLook());me.sc=SC;me.m.torso.visible=cam3;$('bCam').setAttribute('aria-pressed',String(cam3));spawn(me);yaw=me.yaw;pitch=-0.2;
  for(let i=0;i<2;i++){H2[i].a=null;H2[i].pw.copy(shoulder(i,basis(yaw)).add(handOff({x:0,y:0},i,basis(yaw))))}
  started=true;$('menu').classList.add('hide');$('hud').classList.remove('hide');
- if(world==='s'){$('stars').classList.remove('hide');$('bMis').textContent='📋'}else if(world==='h'||world==='d'||world==='g'||world==='p'||world==='j'||world==='b'||world==='q'){$('bMis').textContent='📋'}else if(world==='a'||world==='r'){$('bMis').textContent='📋';$('minep').classList.remove('hide')}else{$('minep').classList.remove('hide');$('bMis').textContent='🎒';$('bMis').setAttribute('aria-label','Mochila');hudMine()}
+ if(world==='s'){$('stars').classList.remove('hide');$('bMis').textContent='📋'}else if(world==='h'||world==='d'||world==='g'||world==='p'||world==='j'||world==='b'||world==='q'||world==='f'){$('bMis').textContent='📋'}else if(world==='a'||world==='r'){$('bMis').textContent='📋';$('minep').classList.remove('hide')}else{$('minep').classList.remove('hide');$('bMis').textContent='🎒';$('bMis').setAttribute('aria-label','Mochila');hudMine()}
  renderMis();applyPeers(lastList);motesInit();
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}
  if(musWant()){mus.volume=0.01;mus.play().catch(()=>{})}
