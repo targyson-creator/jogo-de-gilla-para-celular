@@ -4155,7 +4155,7 @@ function sombriaMis(){return `<h3>🌲 Floresta Sombria</h3><p>Uma floresta anti
 /* ---------- mapa 13: Catedral da Névoa (dark fantasy: caminho de pedra molhada entre penhascos até uma catedral gótica) ---------- */
 let CT_RAIN=null,CT_FL=[],CT_CROW=[],CT_BOLT=null,CT_LT={t:5,f:0,base:null};
 function buildCatedral(){
- HALF=70;HT=80;seed=1313;CEIL=null;FALLY=-20;GH=()=>-25;
+ HALF=92;HT=80;seed=1313;CEIL=null;FALLY=-30;
  scene.background=new THREE.Color('#a9aeb5');scene.fog=new THREE.Fog('#a3a8b0',6,125);
  hemi.color.set('#e2e8f0');hemi.groundColor.set('#3a3c42');hemi.intensity=1.05;amb.color.set('#b0b8c4');amb.intensity=0.3;key.color.set('#dfe6f0');key.intensity=0.35;key.position.set(-10,30,-20);
  const r=()=>rnd(),BX=(x0,y0,z0,x1,y1,z1)=>BOX.push({min:new V(Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1)),max:new V(Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1))});
@@ -4165,18 +4165,33 @@ function buildCatedral(){
   mCat=new THREE.MeshLambertMaterial({color:'#6a6e78',map:stoneT}),mDark=new THREE.MeshLambertMaterial({color:'#3e4148',map:stoneT}),mWin=new THREE.MeshBasicMaterial({color:'#6b5a3a'}),mWin2=new THREE.MeshBasicMaterial({color:'#c9a45c'});
  const box=(x,y,z,w,h,d,m,col=true,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.rotation.y=ry;scene.add(o);if(col){const c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry)),W=w*c+d*s,D=w*s+d*c;BX(x-W/2,y,z-D/2,x+W/2,y+h,z+D/2)}return o};
  // ----- o caminho de pedras molhadas -----
- const px=z=>Math.sin(z*0.06)*3,py=z=>(z+40)*0.03,W=2.4;
+ const px=z=>Math.sin(z*0.06)*3,py=z=>(z+40)*0.03,W=2.4,TOP=py(22),PLZ=21.5,PX=44,PZ=88,FLOOR=-8;
+ // chão de verdade (sem buraco pro void): fundo do desfiladeiro, rampa de volta pro começo e o planalto da catedral
+ GH=(x,z)=>{if(z>=PLZ)return TOP;if(z<-40.5)return 0;if(z<-24)return FLOOR*((z+40.5)/16.5);return FLOOR};
+ {const mF=new THREE.MeshLambertMaterial({color:'#3a3c41',map:stoneT,flatShading:true}),P=[];const NX=24,NZ=Math.round((PLZ+41)/1.5);
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const z0=-41+j*1.5,z1=z0+1.5,cx=px((z0+z1)/2),x0=cx-18+i*1.5,x1=x0+1.5,n=(x,z)=>GH(x,z)+Math.sin(x*1.7+z*1.3)*0.25;
+   P.push(x0,n(x0,z0),z0,x0,n(x0,z1),z1,x1,n(x1,z1),z1, x0,n(x0,z0),z0,x1,n(x1,z1),z1,x1,n(x1,z0),z0)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const U=[];for(let k=0;k<P.length;k+=3)U.push(P[k]*0.25,P[k+2]*0.25);geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.computeVertexNormals();scene.add(new THREE.Mesh(geo,mF));
+  const st=new THREE.Mesh(new THREE.BoxGeometry(40,1,14),mWet);st.position.set(0,-0.5,-48);scene.add(st);
+  const pl=new THREE.Mesh(new THREE.BoxGeometry(2*PX,1,PZ-PLZ),mDark);pl.position.set(0,TOP-0.5,(PLZ+PZ)/2);scene.add(pl);
+  // pedras soltas lá embaixo
+  for(let k=0;k<40;k++){const z=-38+r()*58,x=px(z)+(r()-0.5)*16,s=0.6+r()*1.6;const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),mCliff);m.position.set(x,FLOOR+s*0.3,z);m.scale.set(s*1.3,s*0.8,s);m.rotation.set(r(),r()*3,0);scene.add(m);BX(x-s*0.9,FLOOR-1,z-s*0.7,x+s*0.9,FLOOR+s*0.85,z+s*0.7)}}
+ // paredes em volta de tudo (ninguém sai do mapa)
+ {const wall=(x,z,w,d,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mCat);m.position.set(x,TOP+h/2,z);scene.add(m);BX(x-w/2,TOP-40,z-d/2,x+w/2,TOP+h,z+d/2)};
+  wall(-PX,(PLZ+PZ)/2,1,PZ-PLZ,4);wall(PX,(PLZ+PZ)/2,1,PZ-PLZ,4);wall(0,PZ,2*PX,1,4);
+  for(const sx of[-1,1]){const w=PX-8;const m=new THREE.Mesh(new THREE.BoxGeometry(w,1,0.6),mWet);m.position.set(sx*(8+w/2),TOP+0.5,PLZ+0.3);scene.add(m);BX(sx*8,TOP,PLZ,sx*PX,TOP+1,PLZ+0.6)}
+  BX(-60,-30,-56,60,40,-55);BX(-23,-30,-41,-22,40,PLZ);BX(22,-30,-41,23,40,PLZ);BX(-23,-30,PLZ-0.6,23,TOP-0.02,PLZ);{const m=new THREE.Mesh(new THREE.BoxGeometry(46,TOP+30,0.6),mCliff);m.position.set(0,(TOP-30)/2,PLZ-0.3);scene.add(m)}BX(-20,-30,-56,-19,40,-41);BX(19,-30,-56,20,40,-41);
+  for(const sx of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(1,3,14),mCliff);m.position.set(sx*19.5,1.5,-48);scene.add(m)}}
  for(let z=-40;z<22;z+=1.2){const x=px(z+0.6),y=py(z+0.6),ry=Math.atan(Math.cos((z+0.6)*0.06)*0.18);
   box(x,y-0.6,z+0.6,W,0.6,1.16,mWet,true,ry);
   for(let k=0;k<2;k++)if(r()<0.5){const o=box(x-W/4+k*W/2,y-0.02,z+0.6,W/2-0.05,0.05,1.1,mWet,false,ry);o.rotation.z=(r()-0.5)*0.04}
   box(x+W/2+0.18,y,z+0.6,0.36,0.6,1.18,mWet,true,ry)}
  // ----- penhascos escuros dos dois lados -----
  const gRock=new THREE.DodecahedronGeometry(1,0);
- for(let z=-46;z<26;z+=2.6){for(const side of[-1,1]){const gap=side<0?0.2+r()*0.6:2.2+r()*4,x=px(z)+side*(W/2+gap),h=14+r()*16,w=3+r()*3;
-   if(side>0&&r()<0.25)continue;
+ for(let z=-46;z<26;z+=2.6){for(const side of[-1,1]){const gap=side<0?0.2+r()*0.6:2.2+r()*2.2,x=px(z)+side*(W/2+gap),h=14+r()*16,w=3+r()*3;
    const m=new THREE.Mesh(gRock,mCliff);m.position.set(x+side*w*0.9,-12+h/2,z);m.scale.set(w,h,2.4+r()*1.5);m.rotation.set(r()*0.3,r()*3,r()*0.15);scene.add(m);
    const m2=new THREE.Mesh(gRock,mCliff);m2.position.set(x+side*(w*1.6+2),-10+h*0.7,z+1);m2.scale.set(w*1.3,h*1.1,3);m2.rotation.set(0,r()*3,0);scene.add(m2);
-   BX(x+side*0.15,-26,z-1.4,x+side*(w*2.2),py(z)+h*0.5,z+1.4)}}
+   BX(x+side*0.15,-26,z-1.6,x+side*(w*2.2+3),py(z)+h*0.5,z+1.6)}}
  // ----- pátio e catedral -----
  const top=py(22),cz0=31,cz1=57,CW=18,WH=14;
  box(0,top-1,26,16,1,9.6,mWet);
@@ -4206,6 +4221,30 @@ function buildCatedral(){
  const flT=tex(32,(x,s)=>{const gr=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,'rgba(255,220,140,1)');gr.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=gr;x.fillRect(0,0,s,s)});CT_FL=[];
  for(let k=0;k<7;k++){const x=-1.6+k*0.53,z=cz1-3.5;const c=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.35+(k%3)*0.12,6),new THREE.MeshLambertMaterial({color:'#e8e0c8'}));c.position.set(x,top+1.2+0.2,z);scene.add(c);
   const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));f.scale.set(0.35,0.5,1);f.position.set(x,top+1.2+0.45+(k%3)*0.12,z);scene.add(f);CT_FL.push(f)}
+ // ----- jardins e cemitério antigo em volta da catedral -----
+ {const mT=new THREE.MeshLambertMaterial({color:'#5a5d64',map:stoneT}),mIron=new THREE.MeshLambertMaterial({color:'#1a1b1e'}),mTree=new THREE.MeshLambertMaterial({color:'#24211e',flatShading:true});
+  const free=(x,z)=>!(Math.abs(x)<CW/2+2&&z>cz0-3&&z<cz1+2)&&!(Math.abs(x)<9&&z<31)&&Math.abs(x)<PX-2&&z<PZ-2;
+  // lápides
+  for(let row=0;row<5;row++)for(let k=0;k<12;k++){const x=-24+k*4.4+(r()-0.5)*0.8,z=62+row*4.6+(r()-0.5)*0.6;if(!free(x,z))continue;const h=0.8+r()*0.7;
+   const t=new THREE.Mesh(new THREE.BoxGeometry(0.9,h,0.25),mT);t.position.set(x,TOP+h/2,z);t.rotation.set((r()-0.5)*0.2,(r()-0.5)*0.3,(r()-0.5)*0.15);scene.add(t);
+   const tp=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.25,10,1,false,0,Math.PI),mT);tp.rotation.set(Math.PI/2,0,Math.PI/2);tp.position.set(x,TOP+h,z);tp.rotation.y=t.rotation.y;scene.add(tp);BX(x-0.5,TOP,z-0.2,x+0.5,TOP+h+0.4,z+0.2)}
+  // mausoléu
+  {const mx=26,mz=72;box(mx,TOP,mz,6,0.4,6,mT);for(const[ox,oz]of[[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.35,4,8),mT);c.position.set(mx+ox,TOP+2.4,mz+oz);scene.add(c);BX(mx+ox-0.35,TOP,mz+oz-0.35,mx+ox+0.35,TOP+4.4,mz+oz+0.35)}
+   box(mx,TOP+4.4,mz,6.4,0.6,6.4,mDark);const rf=new THREE.Mesh(new THREE.ConeGeometry(4.6,2.4,4),mDark);rf.position.set(mx,TOP+6.2,mz);rf.rotation.y=Math.PI/4;scene.add(rf);box(mx,TOP+0.4,mz+1.2,2.6,1.4,1.2,mT)}
+  // árvores secas
+  const branch=(x,y,z,l,a,b,dep)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(0.06*l,0.1*l,l,5),mTree);const d=new V(Math.sin(a)*Math.cos(b),Math.sin(b)>0?Math.cos(a)*0+Math.abs(Math.sin(b)):0.2,Math.cos(a)*Math.cos(b)).normalize();
+   m.position.set(x+d.x*l/2,y+d.y*l/2,z+d.z*l/2);m.quaternion.setFromUnitVectors(new V(0,1,0),d);scene.add(m);if(dep>0)for(let q=0;q<2;q++)branch(x+d.x*l,y+d.y*l,z+d.z*l,l*0.62,a+(q?0.7:-0.7)+(r()-0.5)*0.5,b-0.15,dep-1)};
+  for(const[x,z]of[[-30,40],[-36,58],[-14,84],[34,46],[30,84],[-38,76],[12,80]]){const h=4+r()*2;const t=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.4,h,6),mTree);t.position.set(x,TOP+h/2,z);scene.add(t);BX(x-0.35,TOP,z-0.35,x+0.35,TOP+h,z+0.35);
+   for(let q=0;q<3;q++)branch(x,TOP+h*0.75+q*0.3,z,2.2,q*2.1+r(),0.7,2)}
+  // cerca de ferro em volta do cemitério
+  for(let x=-28;x<=20;x+=0.7){const m=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.4,0.06),mIron);m.position.set(x,TOP+0.7,58.5);scene.add(m);const s=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.18,4),mIron);s.position.set(x,TOP+1.49,58.5);scene.add(s)}
+  {const m=new THREE.Mesh(new THREE.BoxGeometry(48,0.08,0.08),mIron);m.position.set(-4,TOP+1.2,58.5);scene.add(m);BX(-28,TOP,58.4,-2,TOP+1.4,58.6);BX(2,TOP,58.4,20,TOP+1.4,58.6)}
+  // estátuas encapuzadas e lanternas nos jardins dos lados
+  for(const[x,z]of[[-20,34],[20,34],[-20,48],[20,48]]){box(x,TOP,z,1.6,1,1.6,mT);const b=new THREE.Mesh(new THREE.ConeGeometry(0.6,2.4,8),mT);b.position.set(x,TOP+2.2,z);scene.add(b);const hd=new THREE.Mesh(new THREE.SphereGeometry(0.38,8,6),mT);hd.position.set(x,TOP+3.5,z);hd.scale.y=1.2;scene.add(hd);BX(x-0.6,TOP+1,z-0.6,x+0.6,TOP+3.9,z+0.6)}
+  for(const[x,z]of[[-8,24],[8,24],[-14,40],[14,40],[-14,55],[14,55],[-30,66],[24,64]]){const pst=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,3,6),mIron);pst.position.set(x,TOP+1.5,z);scene.add(pst);BX(x-0.12,TOP,z-0.12,x+0.12,TOP+3,z+0.12);
+   const lb=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.5,0.4),mIron);lb.position.set(x,TOP+3.2,z);scene.add(lb);const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));f.scale.set(1.3,1.3,1);f.position.set(x,TOP+3.2,z);scene.add(f);CT_FL.push(f)}
+  // muretas de cerca viva
+  for(const sx of[-1,1])for(const z of[30,44]){const m=new THREE.Mesh(new THREE.BoxGeometry(8,1,1),new THREE.MeshLambertMaterial({color:'#23302a',flatShading:true}));m.position.set(sx*26,TOP+0.5,z);scene.add(m);BX(sx*26-4,TOP,z-0.5,sx*26+4,TOP+1,z+0.5)}}
  // chuvinha
  {const n=1400,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=(r()-0.5)*40;pos[k*3+1]=r()*24-6;pos[k*3+2]=(r()-0.5)*40}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -4234,7 +4273,7 @@ function catedralTick(dt){
   if(CT_LT.f>0){CT_LT.f-=dt;const k=CT_LT.f>0.4||(CT_LT.f>0.15&&CT_LT.f<0.25)?1:0.25*Math.max(0,CT_LT.f/0.55);const B=CT_LT.base;hemi.intensity=B.h+k*1.6;amb.intensity=B.a+k*0.6;scene.background.copy(B.bg).lerp(new THREE.Color('#eef3ff'),k*0.8);scene.fog.color.copy(B.fog).lerp(new THREE.Color('#e6ecf6'),k*0.7);CT_BOLT.material.opacity=k;
    if(CT_LT.f<=0){hemi.intensity=B.h;amb.intensity=B.a;scene.background.copy(B.bg);scene.fog.color.copy(B.fog);CT_BOLT.material.opacity=0}}}if(CT_RAIN&&me){CT_RAIN.position.set(me.pos.x,me.pos.y,me.pos.z);const a=CT_RAIN.geometry.attributes.position.array;for(let k=1;k<a.length;k+=3){a[k]-=dt*14;if(a[k]<-6)a[k]+=24}CT_RAIN.geometry.attributes.position.needsUpdate=true}
  for(let i=0;i<CT_FL.length;i++){const f=CT_FL[i],s=0.9+Math.sin(clock*9+i*1.7)*0.12;f.scale.set(0.35*s,0.5*s,1)}}
-function catedralMis(){return `<h3>⛪ Catedral da Névoa</h3><p>Siga o caminho de pedras molhadas entre os penhascos escuros, sem cair no abismo de neblina!</p><p>No fim tem uma catedral gigante com torres pontudas. Entre pela porta e ache o 🕯️ altar com as velas.</p><p>🐦‍⬛ Olhe pra cima: corvos voam em volta das torres, e ⚡ raios clareiam o céu de vez em quando!</p>`}
+function catedralMis(){return `<h3>⛪ Catedral da Névoa</h3><p>Siga o caminho de pedras molhadas entre os penhascos escuros. Se cair lá embaixo, é só seguir o fundo do desfiladeiro que ele sobe de volta pro começo!</p><p>No fim tem uma catedral gigante com torres pontudas. Entre pela porta e ache o 🕯️ altar com as velas. Atrás dela tem um 🪦 cemitério antigo com mausoléu, e dos lados jardins com estátuas e lanternas.</p><p>🐦‍⬛ Olhe pra cima: corvos voam em volta das torres, e ⚡ raios clareiam o céu de vez em quando!</p>`}
 
 /* ---------- mapa 9: Plano Livre (um chão cinza enorme e liso, pra brincar à vontade) ---------- */
 function buildBase(){
