@@ -73,12 +73,12 @@ h1{font:400 clamp(24px,5vw,38px)/1 'Letra Pontuda','Lilita One',Nunito,sans-seri
 #dflash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .cred{font-size:11px;opacity:.7;margin-top:12px;line-height:1.3;text-align:left}
 label{display:block;text-align:left;font-size:14px;margin-top:8px;font-weight:800}
-input{width:100%;font:800 16px Nunito,sans-serif;padding:9px 12px;border-radius:12px;border:2px solid var(--y);background:#1f1a0a;color:var(--ink);margin-top:4px;user-select:text;-webkit-user-select:text}
+input{width:100%;font:400 17px 'Letra Pontuda',Nunito,sans-serif;padding:9px 12px;border-radius:12px;border:2px solid var(--y);background:#1f1a0a;color:var(--ink);margin-top:4px;user-select:text;-webkit-user-select:text}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--y);height:28px}
 .row{display:flex;gap:7px;margin-top:6px;flex-wrap:wrap}
 .sw button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .sw button[aria-pressed=true]{border-color:#fff;transform:scale(1.1)}
-.ch button{font:800 14px Nunito,sans-serif;min-height:38px;padding:5px 11px;border-radius:12px;border:2px solid transparent;background:#3a3216;color:var(--ink);cursor:pointer}
+.ch button{font:400 15px 'Letra Pontuda',Nunito,sans-serif;min-height:38px;padding:5px 11px;border-radius:12px;border:2px solid transparent;background:#3a3216;color:var(--ink);cursor:pointer}
 .ch button[aria-pressed=true]{border-color:#fff;background:var(--y);color:var(--dk)}
 .ch button:disabled{opacity:.5;cursor:default}
 .mfoot{display:flex;align-items:center;gap:12px;padding:10px 14px}
@@ -230,7 +230,7 @@ h1{background:linear-gradient(180deg,#fff3a8 0%,#f2d24b 45%,#e8a21a 100%);-webki
  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>/* espelho: THREE.Reflector do three.js r128 (licença MIT) */
+<script>try{document.fonts.load("56px 'Letra Pontuda'")}catch(_){}</script><script>/* espelho: THREE.Reflector do three.js r128 (licença MIT) */
 ( function () {
 
 	class Reflector extends THREE.Mesh {
@@ -1211,7 +1211,7 @@ function buildBlock(G){const D=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,typeof
  for(const x of[-30,-26,-22,-18])flat(2.2,10,'#ffffff',x,0.03,114.5);// faixa de pedestre
  flat(14,4,MAT.conc,60,0.025,100.5);
  // placa da rua no portão
- {const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#2f7d4f';x.fillRect(0,0,512,128);x.strokeStyle='#fff';x.lineWidth=8;x.strokeRect(8,8,496,112);x.fillStyle='#fff';x.font="800 54px Nunito,sans-serif";x.textAlign='center';x.fillText('Rua dos Bigodes 🐾',256,82);
+ {const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#2f7d4f';x.fillRect(0,0,512,128);x.strokeStyle='#fff';x.lineWidth=8;x.strokeRect(8,8,496,112);x.fillStyle='#fff';x.font="400 54px 'Letra Pontuda',Nunito,sans-serif";x.textAlign='center';x.fillText('Rua dos Bigodes 🐾',256,82);
   const p=new THREE.Mesh(new THREE.PlaneGeometry(10,2.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));p.position.set(60,9,100.6);scene.add(p);for(const x of[54.5,65.5]){D(new THREE.CylinderGeometry(0.2,0.2,10,6),'#3b3b40',x,5,100.6);box(x,0,100.6,0.4,10,0.4,'wht',false)}}
  // carros parados
  [[-70,109,'#e94b4b'],[-8,120,'#3a7bd5'],[34,109,'#ffd23f'],[84,120,'#7fdc8c']].forEach(([x,z,c])=>{const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(11,3,5),M(c));b.position.y=2.2;g.add(b);const t=new THREE.Mesh(new THREE.BoxGeometry(6,2.4,4.6),M('#dff4ff'));t.position.set(-0.5,4.8,0);g.add(t);
@@ -1226,7 +1226,7 @@ function buildBlock(G){const D=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,typeof
  for(const[x,z]of[[-90,128.5],[-45,128.5],[45,128.5],[90,128.5],[-90,101],[-30,101],[90,101]]){D(new THREE.CylinderGeometry(0.25,0.3,12,8),'#3b3b40',x,6,z);D(new THREE.SphereGeometry(0.9,10,8),'#fff3b8',x,12.3,z);box(x,0,z,0.6,12,0.6,'wht',false)}
  // lojinhas no fundo do quarteirão
  [['Padaria 🥖','#ffd9a0'],['Pet Shop 🐟','#9fd8ff'],['Floricultura 🌷','#ffc0da'],['Sorveteria 🍦','#d7c2ff'],['Mercadinho 🛒','#c7f0a8']].forEach(([n,c],i)=>{const x=-72+i*36,z=194,w=30,h=18+(i%2)*6;box(x,0,z,w,h,8,mk2(c));
-  const cv=document.createElement('canvas');cv.width=512;cv.height=96;const xx=cv.getContext('2d');xx.fillStyle='#fff';xx.fillRect(0,0,512,96);xx.fillStyle='#3b2a20';xx.font="800 52px Nunito,sans-serif";xx.textAlign='center';xx.fillText(n,256,68);
+  const cv=document.createElement('canvas');cv.width=512;cv.height=96;const xx=cv.getContext('2d');xx.fillStyle='#fff';xx.fillRect(0,0,512,96);xx.fillStyle='#3b2a20';xx.font="400 52px 'Letra Pontuda',Nunito,sans-serif";xx.textAlign='center';xx.fillText(n,256,68);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(16,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));sg.position.set(x,h-3.5,z-4.05);sg.rotation.y=Math.PI;scene.add(sg);
   for(const a of[-8,8]){const wn=D(new THREE.PlaneGeometry(7,6),'#dff4ff',x+a,6,z-4.05);wn.rotation.y=Math.PI}const dr=D(new THREE.PlaneGeometry(4,8),'#8a5a35',x,4,z-4.05);dr.rotation.y=Math.PI;
   const aw=D(new THREE.BoxGeometry(w-2,0.4,4),i%2?'#ff5c5c':'#3a7bd5',x,h-7,z-6);aw.rotation.x=-0.25});
@@ -1324,7 +1324,7 @@ function cityTex(base,win,lit){const c=document.createElement('canvas');c.width=
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;return t}
 function stripeTex(a,b){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?a:b;x.fillRect(i*8,0,8,64)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 function signTex(txt,bg,fg){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,512,128);x.strokeStyle=fg;x.lineWidth=8;x.strokeRect(8,8,496,112);x.fillStyle=fg;x.textAlign='center';
- let fs=56;x.font=`800 ${fs}px Nunito,sans-serif`;while(x.measureText(txt).width>470&&fs>24){fs-=2;x.font=`800 ${fs}px Nunito,sans-serif`}x.fillText(txt,256,64+fs*0.35);return new THREE.CanvasTexture(c)}
+ let fs=56;x.font=`400 ${fs}px 'Letra Pontuda',Nunito,sans-serif`;while(x.measureText(txt).width>470&&fs>24){fs-=2;x.font=`400 ${fs}px 'Letra Pontuda',Nunito,sans-serif`}x.fillText(txt,256,64+fs*0.35);return new THREE.CanvasTexture(c)}
 function openGate(G,gt,announce){const i=BOX.indexOf(gt.b);if(i>=0)BOX.splice(i,1);gt.g.visible=false;gt.open=true;
  if(announce){gatGot('bairros','🔓 Novo bairro liberado: '+gt.name+'! 🏙️');tone([392,523,659,784],'triangle',.16,.08);meow(0.1,1.2)}}
 function buildCity(G,B){const WH=160;
@@ -1883,7 +1883,7 @@ function mkCop(i){const H=mkHuman({h:12.4+i*0.5,skin:['#c98a62','#f1c6a0','#8a5a
 function mkCopCar(G,x,z){const g=new THREE.Group(),wh=M('#f4f6fa'),bk=M('#1a1a22'),gl=M('#2a3a4a');
  const add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);g.add(o);return o};
  add(new THREE.BoxGeometry(20,3.4,8.4),wh,0,2.7,0);add(new THREE.BoxGeometry(10,3,7.6),wh,-1,5.9,0);add(new THREE.BoxGeometry(10.1,2,7.7),gl,-1,6,0);add(new THREE.BoxGeometry(20.06,0.9,8.46),M('#1f3a7a'),0,2.9,0);
- const tc=document.createElement('canvas');tc.width=256;tc.height=48;{const c=tc.getContext('2d');c.fillStyle='#1f3a7a';c.font="900 38px Nunito,sans-serif";c.textAlign='center';c.fillText('POLÍCIA',128,40)}const tt=new THREE.CanvasTexture(tc);
+ const tc=document.createElement('canvas');tc.width=256;tc.height=48;{const c=tc.getContext('2d');c.fillStyle='#1f3a7a';c.font="400 38px 'Letra Pontuda',Nunito,sans-serif";c.textAlign='center';c.fillText('POLÍCIA',128,40)}const tt=new THREE.CanvasTexture(tc);
  for(const s of[-1,1]){const pl=add(new THREE.PlaneGeometry(9,1.7),new THREE.MeshBasicMaterial({map:tt,transparent:true}),1.5,1.4,s*4.23);if(s<0)pl.rotation.y=Math.PI}
  for(const[a,b]of[[-6.5,-4.2],[-6.5,4.2],[6.5,-4.2],[6.5,4.2]]){const w=add(new THREE.CylinderGeometry(1.5,1.5,1.1,14),bk,a,1.5,b);w.rotation.x=Math.PI/2}
  const red=new THREE.MeshBasicMaterial({color:'#ff2a2a'}),blu=new THREE.MeshBasicMaterial({color:'#2a5aff'});add(new THREE.BoxGeometry(1.6,0.8,3),red,-1,7.8,-1.7);add(new THREE.BoxGeometry(1.6,0.8,3),blu,-1,7.8,1.7);
@@ -2612,7 +2612,7 @@ function handOff(j,i,B,sc=SC){const L=1.15;const t=-j.y;let dn=L*(0.52+0.6*Math.
 /* ---------- modelos ---------- */
 function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
 function label(txt,col){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');
- x.font='800 56px Nunito,sans-serif';x.textAlign='center';const w=Math.min(500,x.measureText(txt).width+64);
+ x.font="400 56px 'Letra Pontuda',Nunito,sans-serif";x.textAlign='center';const w=Math.min(500,x.measureText(txt).width+64);
  x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=10;x.shadowOffsetY=4;const g=x.createLinearGradient(0,14,0,106);g.addColorStop(0,'rgba(70,58,24,.92)');g.addColorStop(1,'rgba(24,19,7,.92)');x.fillStyle=g;rr(x,256-w/2,14,w,92,46);x.fill();
  x.shadowColor='transparent';x.lineWidth=5;x.strokeStyle=col;x.globalAlpha=0.9;x.stroke();x.globalAlpha=1;
  x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.55)';x.strokeText(txt,256,80);x.fillStyle='#ffffff';x.fillText(txt,256,80);x.fillStyle=col;x.globalAlpha=0.35;x.fillText(txt,256,80);x.globalAlpha=1;
@@ -4390,7 +4390,7 @@ function buildRave(){
  {const d=new THREE.Mesh(new THREE.PlaneGeometry(4,3.2),M('#3a1a50'));d.position.set(0,1.6,19.98);d.rotation.y=Math.PI;scene.add(d);
   const ns=sign(['🪩 RAVE DA GATOLÂNDIA 🪩','gatos · cachorros · gorilas'],6,1.3);ns.position.set(0,4.8,19.6)}
  R.sec=mkHuman({h:1.95,skin:'#7a4a2e',shirt:'#111111',pants:'#111111',hairC:'#111',hair:'curto',glasses:true,route:[[3.2,17.6]]});R.sec.g.position.set(3.2,0,17.6);R.sec.g.rotation.y=Math.PI*0.85;R.sec.bub.scale.set(2.8,0.82,1);
- {const st=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.08),new THREE.MeshBasicMaterial({map:tex(128,(x,s)=>{x.fillStyle='#111';x.fillRect(0,0,s,s);x.fillStyle='#ffe14a';x.font='800 44px Nunito,sans-serif';x.textAlign='center';x.fillText('STAFF',s/2,s*0.62)})}));
+ {const st=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.08),new THREE.MeshBasicMaterial({map:tex(128,(x,s)=>{x.fillStyle='#111';x.fillRect(0,0,s,s);x.fillStyle='#ffe14a';x.font="400 44px 'Letra Pontuda',Nunito,sans-serif";x.textAlign='center';x.fillText('STAFF',s/2,s*0.62)})}));
   st.position.set(0,0.2*1.95,0.075*1.95);R.sec.upper.add(st)}
  // plateia: gatos, cachorros e gorilas
  {let k=0;const types=[0,1,4,2,1,4,3,0,4,1,2,3];
