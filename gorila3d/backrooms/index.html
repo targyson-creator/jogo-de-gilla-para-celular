@@ -188,7 +188,7 @@ h1{background:linear-gradient(180deg,#fff3a8 0%,#f2d24b 45%,#e8a21a 100%);-webki
     <button class="map m-gilla" data-w="q" aria-pressed="false"><b>Backrooms do Gilla 🟨</b><small>O mapa das backrooms do Gilla: labirinto, escritório, sala dourada, sala afundada e rampa. Feito pelo criador do Gilla!</small><span class="on" id="onQ">👥 0 online</span></button>
     <button class="map m-lowp" data-w="f" aria-pressed="false"><b>Floresta Low Poly 🔺</b><small>Tudo feito de triângulos! Árvores de origami, casa na árvore com ponte, caverna de cristais, pedras pra escalar e um laguinho.</small><span class="on" id="onF">👥 0 online</span></button>
     <button class="map m-somb" data-w="n" aria-pressed="false"><b>Floresta Sombria 🌲</b><small>Dark fantasy: pinheiros altíssimos na névoa azul, ruínas antigas, um cristal mágico flutuando, torre em ruínas pra escalar e vaga-lumes.</small><span class="on" id="onN">👥 0 online</span></button>
-    <button class="map m-cat" data-w="c" aria-pressed="false"><b>Catedral da Névoa ⛪</b><small>Dark fantasy: um caminho de pedras molhadas entre penhascos escuros, abismo de neblina, chuva e uma catedral gigante com torres pontudas pra explorar.</small><span class="on" id="onC">👥 0 online</span></button>
+    <button class="map m-cat" data-w="c" aria-pressed="false"><b>Catedral da Névoa ⛪</b><small>Dark fantasy: um caminho de pedras molhadas entre penhascos escuros, abismo de neblina, chuva e uma catedral gigante com torres pontudas, corvos e raios no céu.</small><span class="on" id="onC">👥 0 online</span></button>
     <button class="map m-mina" data-w="m" aria-pressed="false"><b>Caverna de Cristal 💎</b><small>Quebre cristais com a picareta, encha a mochila, venda no acampamento e compre picaretas melhores.</small><span class="on" id="onM">🪙 0</span></button>
     <button class="map m-ham" data-w="h" aria-pressed="false"><b>Caixa de Hamster 🐹</b><small>4 andares: roda, restaurante, jogo da velha, tobogã e mais.</small><span class="on" id="onH">👥 0</span></button>
     <button class="map m-drm" data-w="d" aria-pressed="false"><b>???</b><small>NÃO ENTRE</small><span class="on" id="onD">👁️ 0</span></button>
@@ -4153,7 +4153,7 @@ function sombriaTick(dt){if(DF_C){DF_C.rotation.y+=dt*0.8;DF_C.position.y+=Math.
 function sombriaMis(){return `<h3>🌲 Floresta Sombria</h3><p>Uma floresta antiga de pinheiros altíssimos, coberta de névoa azul.</p><p>Suba o morro até as 🏛️ ruínas e ache o 💎 cristal azul flutuando no altar. Depois escale a 🗼 torre em ruínas e olhe a floresta lá de cima!</p>`}
 
 /* ---------- mapa 13: Catedral da Névoa (dark fantasy: caminho de pedra molhada entre penhascos até uma catedral gótica) ---------- */
-let CT_RAIN=null,CT_FL=[];
+let CT_RAIN=null,CT_FL=[],CT_CROW=[],CT_BOLT=null,CT_LT={t:5,f:0,base:null};
 function buildCatedral(){
  HALF=70;HT=80;seed=1313;CEIL=null;FALLY=-20;GH=()=>-25;
  scene.background=new THREE.Color('#a9aeb5');scene.fog=new THREE.Fog('#a3a8b0',6,125);
@@ -4210,10 +4210,31 @@ function buildCatedral(){
  {const n=1400,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=(r()-0.5)*40;pos[k*3+1]=r()*24-6;pos[k*3+2]=(r()-0.5)*40}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   CT_RAIN=new THREE.Points(geo,new THREE.PointsMaterial({color:'#d8e0ea',size:0.06,transparent:true,opacity:0.55,depthWrite:false}));scene.add(CT_RAIN)}
+ // corvos voando em volta das torres
+ {const mB=new THREE.MeshLambertMaterial({color:'#111114',flatShading:true,side:THREE.DoubleSide}),gBody=new THREE.ConeGeometry(0.16,0.7,5),gHead=new THREE.SphereGeometry(0.11,6,5),gBeak=new THREE.ConeGeometry(0.04,0.14,4);
+  const wing=new THREE.BufferGeometry();wing.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-0.18,0,0,0.2,0.75,0,0.05, 0.75,0,0.05,0,0,0.2,0.95,0,0.28],3));wing.computeVertexNormals();
+  CT_CROW=[];for(let k=0;k<12;k++){const c=new THREE.Group(),b=new THREE.Mesh(gBody,mB);b.rotation.x=Math.PI/2;c.add(b);const h=new THREE.Mesh(gHead,mB);h.position.z=0.38;c.add(h);const bk=new THREE.Mesh(gBeak,new THREE.MeshLambertMaterial({color:'#3a3428'}));bk.rotation.x=Math.PI/2;bk.position.z=0.52;c.add(bk);
+   const wl=new THREE.Group(),wr=new THREE.Group(),ml=new THREE.Mesh(wing,mB),mr=new THREE.Mesh(wing,mB);mr.scale.x=-1;wl.add(ml);wr.add(mr);c.add(wl,wr);c.userData={wl,wr,cx:(k%3-1)*(CW/2-1.5)*(k%3===1?0:1),cz:k%3===1?cz0+16:cz0+1.5,R:4+r()*9,y:top+20+r()*16,sp:(0.25+r()*0.35)*(r()<0.5?-1:1),a:r()*6.28,fl:r()*6};
+   c.scale.setScalar(1.4);scene.add(c);CT_CROW.push(c)}
+  // alguns corvos sobrevoando o caminho também
+  for(let k=0;k<5;k++){const o=CT_CROW[k];o.userData.cx=px(-20+k*8);o.userData.cz=-20+k*8;o.userData.y=py(-20+k*8)+8+r()*8;o.userData.R=5+r()*5}}
+ // o raio (linha em zigue-zague bem longe)
+ {const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(new Array(14*3).fill(0),3));
+  CT_BOLT=new THREE.Line(geo,new THREE.LineBasicMaterial({color:'#f4f8ff',transparent:true,opacity:0,fog:false}));CT_BOLT.frustumCulled=false;scene.add(CT_BOLT);
+  CT_LT={t:4+r()*4,f:0,base:{h:hemi.intensity,a:amb.intensity,bg:scene.background.clone(),fog:scene.fog.color.clone()}}}
  const sy=py(-38)+1.6;SPAWNS=[[px(-38),sy,-38,Math.PI],[px(-36.5),sy,-36.5,Math.PI]]}
-function catedralTick(dt){if(CT_RAIN&&me){CT_RAIN.position.set(me.pos.x,me.pos.y,me.pos.z);const a=CT_RAIN.geometry.attributes.position.array;for(let k=1;k<a.length;k+=3){a[k]-=dt*14;if(a[k]<-6)a[k]+=24}CT_RAIN.geometry.attributes.position.needsUpdate=true}
+function ctThunder(d){try{if(!AC)return;const n=AC.sampleRate*2.6|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*0.97+(Math.random()*2-1)*0.03;a[i]=l*Math.pow(1-i/n,1.6)*(1+Math.sin(i/n*40)*0.3)}
+ const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const gn=AC.createGain();gn.gain.value=2.4;s.connect(f);f.connect(gn);gn.connect(AC.destination);s.start(AC.currentTime+d)}catch(_){}}
+function catedralTick(dt){
+ for(const c of CT_CROW){const u=c.userData;u.a+=dt*u.sp;u.fl+=dt*9;const x=u.cx+Math.cos(u.a)*u.R,z=u.cz+Math.sin(u.a)*u.R;c.position.set(x,u.y+Math.sin(u.a*2)*1.2,z);c.rotation.y=Math.atan2(-Math.sin(u.a)*Math.sign(u.sp),Math.cos(u.a)*Math.sign(u.sp))+Math.PI/2*0;
+  c.lookAt(u.cx+Math.cos(u.a+0.1*Math.sign(u.sp))*u.R,c.position.y,u.cz+Math.sin(u.a+0.1*Math.sign(u.sp))*u.R);const fw=Math.sin(u.fl)*0.6;u.wl.rotation.z=fw;u.wr.rotation.z=-fw}
+ if(CT_LT.base){CT_LT.t-=dt;if(CT_LT.t<=0){CT_LT.t=6+Math.random()*9;CT_LT.f=0.55;
+   const a=CT_BOLT.geometry.attributes.position.array,ang=(Math.random()-0.5)*2.4+Math.PI/2,dist=60+Math.random()*30;let x=(me?me.pos.x:0)+Math.cos(ang)*dist,z=(me?me.pos.z:0)+Math.sin(ang)*dist,y=70;
+   for(let i=0;i<14;i++){a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z;x+=(Math.random()-0.5)*6;z+=(Math.random()-0.5)*6;y-=5.5+Math.random()*2}CT_BOLT.geometry.attributes.position.needsUpdate=true;ctThunder(0.25+Math.random()*0.6)}
+  if(CT_LT.f>0){CT_LT.f-=dt;const k=CT_LT.f>0.4||(CT_LT.f>0.15&&CT_LT.f<0.25)?1:0.25*Math.max(0,CT_LT.f/0.55);const B=CT_LT.base;hemi.intensity=B.h+k*1.6;amb.intensity=B.a+k*0.6;scene.background.copy(B.bg).lerp(new THREE.Color('#eef3ff'),k*0.8);scene.fog.color.copy(B.fog).lerp(new THREE.Color('#e6ecf6'),k*0.7);CT_BOLT.material.opacity=k;
+   if(CT_LT.f<=0){hemi.intensity=B.h;amb.intensity=B.a;scene.background.copy(B.bg);scene.fog.color.copy(B.fog);CT_BOLT.material.opacity=0}}}if(CT_RAIN&&me){CT_RAIN.position.set(me.pos.x,me.pos.y,me.pos.z);const a=CT_RAIN.geometry.attributes.position.array;for(let k=1;k<a.length;k+=3){a[k]-=dt*14;if(a[k]<-6)a[k]+=24}CT_RAIN.geometry.attributes.position.needsUpdate=true}
  for(let i=0;i<CT_FL.length;i++){const f=CT_FL[i],s=0.9+Math.sin(clock*9+i*1.7)*0.12;f.scale.set(0.35*s,0.5*s,1)}}
-function catedralMis(){return `<h3>⛪ Catedral da Névoa</h3><p>Siga o caminho de pedras molhadas entre os penhascos escuros, sem cair no abismo de neblina!</p><p>No fim tem uma catedral gigante com torres pontudas. Entre pela porta e ache o 🕯️ altar com as velas.</p>`}
+function catedralMis(){return `<h3>⛪ Catedral da Névoa</h3><p>Siga o caminho de pedras molhadas entre os penhascos escuros, sem cair no abismo de neblina!</p><p>No fim tem uma catedral gigante com torres pontudas. Entre pela porta e ache o 🕯️ altar com as velas.</p><p>🐦‍⬛ Olhe pra cima: corvos voam em volta das torres, e ⚡ raios clareiam o céu de vez em quando!</p>`}
 
 /* ---------- mapa 9: Plano Livre (um chão cinza enorme e liso, pra brincar à vontade) ---------- */
 function buildBase(){
