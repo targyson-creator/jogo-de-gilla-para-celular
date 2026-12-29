@@ -56,6 +56,7 @@ h1{font:400 clamp(24px,5vw,38px)/1 'Lilita One',Nunito,sans-serif;margin:0;color
 .m-ham small{display:block}
 .m-gat{background:linear-gradient(160deg,#ffd1e8,#ffb98a 60%,#ffe8a8);grid-column:1/-1;color:#5a2e1e}.m-gat b{color:#b0306a}.m-gat small{display:block}
 .m-gilla{background:linear-gradient(160deg,#efe39a,#cdb95c 55%,#8a7334);border-color:#fff3b0;grid-column:1/-1}.m-gilla small{display:block}
+.m-somb{background:linear-gradient(160deg,#5b86c8,#24406e 55%,#0e1a30);border-color:#9fc4ff;grid-column:1/-1;color:#e8f1ff}.m-somb b{color:#e8f1ff}.m-somb small{display:block}
 .m-lowp{background:linear-gradient(160deg,#7fd36a,#3f9b3a 55%,#2a6f8f);border-color:#c9f5b0;grid-column:1/-1}.m-lowp small{display:block}
 .m-base{background:linear-gradient(160deg,#c8c7cc,#8f8e94 60%,#6f8fb8);border-color:#e8e8ee;grid-column:1/-1;color:#fff}.m-base b{color:#fff;text-shadow:0 2px 0 #3a3a48}.m-base small{display:block}
 .m-rave{background:linear-gradient(160deg,#ff2bd6,#5a1bff 55%,#00b8e6);border-color:#ff8af0;grid-column:1/-1;color:#fff}.m-rave b{color:#fff;text-shadow:0 2px 0 #3a0a6a}.m-rave small{display:block}
@@ -185,6 +186,7 @@ h1{background:linear-gradient(180deg,#fff3a8 0%,#f2d24b 45%,#e8a21a 100%);-webki
     <button class="map m-salas" data-w="s" aria-pressed="true"><b>Salas Amarelas</b><small>Labirinto ENORME de salas amarelas: piscina, sala de festa, sala escura, estacionamento e mais. Chat, reações e 12 missões que liberam chapéus.</small><span class="on" id="onS">⭐ 0/8</span></button>
     <button class="map m-gilla" data-w="q" aria-pressed="false"><b>Backrooms do Gilla 🟨</b><small>O mapa das backrooms do Gilla: labirinto, escritório, sala dourada, sala afundada e rampa. Feito pelo criador do Gilla!</small><span class="on" id="onQ">👥 0 online</span></button>
     <button class="map m-lowp" data-w="f" aria-pressed="false"><b>Floresta Low Poly 🔺</b><small>Tudo feito de triângulos! Árvores de origami, casa na árvore com ponte, caverna de cristais, pedras pra escalar e um laguinho.</small><span class="on" id="onF">👥 0 online</span></button>
+    <button class="map m-somb" data-w="n" aria-pressed="false"><b>Floresta Sombria 🌲</b><small>Dark fantasy: pinheiros altíssimos na névoa azul, ruínas antigas, um cristal mágico flutuando, torre em ruínas pra escalar e vaga-lumes.</small><span class="on" id="onN">👥 0 online</span></button>
     <button class="map m-mina" data-w="m" aria-pressed="false"><b>Caverna de Cristal 💎</b><small>Quebre cristais com a picareta, encha a mochila, venda no acampamento e compre picaretas melhores.</small><span class="on" id="onM">🪙 0</span></button>
     <button class="map m-ham" data-w="h" aria-pressed="false"><b>Caixa de Hamster 🐹</b><small>4 andares: roda, restaurante, jogo da velha, tobogã e mais.</small><span class="on" id="onH">👥 0</span></button>
     <button class="map m-drm" data-w="d" aria-pressed="false"><b>???</b><small>NÃO ENTRE</small><span class="on" id="onD">👁️ 0</span></button>
@@ -440,7 +442,7 @@ const BAGS=[{n:15,p:0},{n:30,p:60},{n:50,p:260}];
 const ORES=[{n:'Quartzo',c:'#dff1ff',hp:3,v:1,t:0},{n:'Ametista',c:'#a45cff',hp:4,v:3,t:0},{n:'Citrino',c:'#ffa53a',hp:6,v:6,t:1},{n:'Esmeralda',c:'#2fe07a',hp:9,v:12,t:2},{n:'Safira',c:'#2f7bff',hp:12,v:25,t:3},{n:'Rubi',c:'#ff2f5a',hp:18,v:60,t:4}];
 const old=LS('salas-rp',{});
 const P=Object.assign({n:'Gorila '+(10+Math.floor(Math.random()*89)),c:Math.floor(Math.random()*6),h:0,f:0,o:0,w:'s'},old,LS('gl-player',{}));
-P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7||P.s===8||P.s===9||P.s===10?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j'&&P.w!=='b'&&P.w!=='q'&&P.w!=='f')P.w='s';
+P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7||P.s===8||P.s===9||P.s===10?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j'&&P.w!=='b'&&P.w!=='q'&&P.w!=='f'&&P.w!=='n')P.w='s';
 const CFG=Object.assign({mus:LS('salas-rp-mus','missão'),vol:45,sfx:1,gore:0,sens:100,joy:60,gfx:1,cam:0,arm:65,bud:1},LS('gl-cfg',{}));CFG.arm=Math.max(30,Math.min(150,+CFG.arm||65));
 const MINE=Object.assign({coins:0,pick:0,bag:0,inv:[0,0,0,0,0,0]},LS('gl-mina',{}));
 let started=false;const saveP=()=>SS('gl-player',P),saveC=()=>SS('gl-cfg',CFG),saveM=()=>SS('gl-mina',MINE);
@@ -3087,7 +3089,7 @@ const look5=o=>[o.c,o.n,o.h,o.f,o.o,o.k,o.s,o.v|0].join('|');
 function mkEnt(kind,o){const e={kind,o:Object.assign({},o),key:look5(o),pos:new V(),vel:new V(),yaw:0,hands:[new V(),new V()],bubT:0,m:gorilla(o,kind==='me')};ents.push(e);return e}
 function dropEnt(e){scene.remove(e.m.g);if(e.sh)scene.remove(e.sh);const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)}
 function spawn(e){const s=SPAWNS[Math.floor(Math.random()*SPAWNS.length)];e.pos.set(s[0]+Math.random()-.5,s[1],s[2]+Math.random()-.5);e.vel.set(0,0,0);
- e.yaw=world==='s'?Math.atan2(e.pos.x-cs(5),e.pos.z-cs(5)):world==='p'||world==='r'||world==='j'||world==='b'||world==='q'||world==='f'?(s[3]||0):Math.atan2(e.pos.x,e.pos.z)}
+ e.yaw=world==='s'?Math.atan2(e.pos.x-cs(5),e.pos.z-cs(5)):world==='p'||world==='r'||world==='j'||world==='b'||world==='q'||world==='f'||world==='n'?(s[3]||0):Math.atan2(e.pos.x,e.pos.z)}
 let me=null,cam3=!!CFG.cam,prev=null;
 
 /* ---------- entrada ---------- */
@@ -3208,6 +3210,7 @@ function renderMis(){$('stars').textContent='⭐ '+stars()+'/'+MIS.length;
  if(world==='b'){$('mis').innerHTML=bpMis();return}
  if(world==='q'){$('mis').innerHTML=gillaMis();return}
  if(world==='f'){$('mis').innerHTML=lowPolyMis();return}
+ if(world==='n'){$('mis').innerHTML=sombriaMis();return}
  if(world==='d'){$('mis').innerHTML='<h2>???</h2><ul><li>NÃO ENTRE na casinha.</li><li>As portas brancas levam para outras portas.</li><li>🟥 NÃO abra a porta vermelha. Se abrir… corra.</li><li>Tem uma porta no alto da escada.</li><li>O olho está sempre olhando.</li></ul><small>você não devia estar aqui</small>';return}
  if(world==='h'){$('mis').innerHTML='<h2>Caixa de Hamster 🐹</h2><ul><li><b>Térreo:</b> gire a roda gigante com a mão, beba no bebedouro, mexa no comedouro, visite o hamster na casinha e pule no pula-pula.</li><li><b>1º andar · Lojinha:</b> chegue perto do balcão, escolha a comida no cardápio do hamster e levante ela até a boca. Comidas: <b>'+eaten+'</b></li><li><b>2º andar · Jogos:</b> jogo da velha (online!), xilofone e tambores.</li><li><b>3º andar · Terraço:</b> sino, cama elástica e a entrada do tobogã.</li><li><b>Tubo turbo:</b> entre no tubo laranja do térreo para subir até o terraço.</li></ul><small>Suba pelas escadas coloridas com as mãos.</small>';return}
  if(world==='m'){$('mis').innerHTML='<h2>Caverna de Cristal</h2><ul>'+ORES.map((o,i)=>`<li>${o.n}: <b>${MINE.inv[i]}</b> na mochila <small>(vale 🪙 ${o.v}${o.t?', picareta de '+PICKS[o.t].n:''})</small></li>`).join('')+'</ul><small>Bata nos cristais balançando a mão direita (a da picareta). Venda no carrinho do acampamento e compre melhorias nos botões da loja.</small>';return}
@@ -3224,7 +3227,7 @@ let sb=null,sbCh=null,sbOk=false,sbT=0;const myId=Math.random().toString(36).sli
 function onPeers(ch){applyPeers(ch.peers.filter(p=>!p.isMe&&p.kind==='viewer').map(p=>({peer:p.peer,pr:p.presence||{}})))}
 let lastCnt='';
 function applyPeers(list){lastList=list;
- const cnt={s:0,m:0,h:0,d:0,g:0,p:0,a:0,r:0,j:0,b:0,q:0,f:0};for(const{pr}of list)if(Array.isArray(pr.p)&&(pr.w==='s'||pr.w==='m'||pr.w==='h'||pr.w==='d'||pr.w==='g'||pr.w==='p'||pr.w==='a'||pr.w==='r'||pr.w==='j'||pr.w==='b'||pr.w==='q'||pr.w==='f'))cnt[pr.w]++;
+ const cnt={s:0,m:0,h:0,d:0,g:0,p:0,a:0,r:0,j:0,b:0,q:0,f:0,n:0};for(const{pr}of list)if(Array.isArray(pr.p)&&(pr.w==='s'||pr.w==='m'||pr.w==='h'||pr.w==='d'||pr.w==='g'||pr.w==='p'||pr.w==='a'||pr.w==='r'||pr.w==='j'||pr.w==='b'||pr.w==='q'||pr.w==='f'||pr.w==='n'))cnt[pr.w]++;
  const ck=cnt.s+','+cnt.m+','+cnt.h+','+cnt.d+','+stars()+','+MINE.coins;if(ck!==lastCnt||!started){lastCnt=ck;menuCounts(cnt)}
  const live=new Set();
  for(const{peer,pr}of list){if(!Array.isArray(pr.p)||!started||pr.w!==world)continue;live.add(peer);if(world==='h'&&pr.tt)ttMerge(pr.tt);
@@ -3239,7 +3242,7 @@ function applyPeers(list){lastList=list;
  for(const[k,r]of remote)if(!live.has(k)){toast(r.o.n+' saiu');dropEnt(r);remote.delete(k)}
  {const t='👥 '+(remote.size+1);if($('pl').textContent!==t)$('pl').textContent=t}
 }
-function menuCounts(cnt){$('onS').textContent=`⭐ ${stars()}/${MIS.length} · 👥 ${cnt.s} online`;$('onM').textContent=`🪙 ${MINE.coins} · 👥 ${cnt.m} online`;$('onH').textContent=`👥 ${cnt.h||0} online`;$('onD').textContent=`👁️ ${cnt.d||0}`;$('onG').textContent=`👥 ${cnt.g||0} online`;$('onP').textContent=`🏁 ${(LS('gl-pk',{}).cp||[]).length}/5 · 👥 ${cnt.p||0} online`;if($('onJ'))$('onJ').textContent=`🎁 ${vlCount()}/11 · 👥 ${cnt.j||0} online`;if($('onR'))$('onR').textContent=`🪩 ${raveDone()}/6 · 👥 ${cnt.r||0} online`;if($('onB'))$('onB').textContent=`👥 ${cnt.b||0} online`;if($('onQ'))$('onQ').textContent=`👥 ${cnt.q||0} online`;if($('onF'))$('onF').textContent=`👥 ${cnt.f||0} online`;if($('onA'))$('onA').textContent=`😱 Lv ${LS('gl-terror',{}).lvl||1} · 👥 ${cnt.a||0} online`;
+function menuCounts(cnt){$('onS').textContent=`⭐ ${stars()}/${MIS.length} · 👥 ${cnt.s} online`;$('onM').textContent=`🪙 ${MINE.coins} · 👥 ${cnt.m} online`;$('onH').textContent=`👥 ${cnt.h||0} online`;$('onD').textContent=`👁️ ${cnt.d||0}`;$('onG').textContent=`👥 ${cnt.g||0} online`;$('onP').textContent=`🏁 ${(LS('gl-pk',{}).cp||[]).length}/5 · 👥 ${cnt.p||0} online`;if($('onJ'))$('onJ').textContent=`🎁 ${vlCount()}/11 · 👥 ${cnt.j||0} online`;if($('onR'))$('onR').textContent=`🪩 ${raveDone()}/6 · 👥 ${cnt.r||0} online`;if($('onB'))$('onB').textContent=`👥 ${cnt.b||0} online`;if($('onQ'))$('onQ').textContent=`👥 ${cnt.q||0} online`;if($('onF'))$('onF').textContent=`👥 ${cnt.f||0} online`;if($('onN'))$('onN').textContent=`👥 ${cnt.n||0} online`;if($('onA'))$('onA').textContent=`😱 Lv ${LS('gl-terror',{}).lvl||1} · 👥 ${cnt.a||0} online`;
  if(!started)$('net').textContent=(room||sbOk)?`Online: ${cnt.s+cnt.m+(cnt.h||0)} jogando agora`:$('net').textContent}
 let peersDirty=false;
 function sbList(){peersDirty=false;const now=performance.now();for(const[k,v]of sbPeers)if(now-v.t>5000)sbPeers.delete(k);applyPeers([...sbPeers].map(([peer,v])=>({peer,pr:v.pr})))}
@@ -4074,6 +4077,78 @@ function buildLowPoly(){
 function lowPolyTick(dt){for(let i=0;i<LP_CR.length;i++){const m=LP_CR[i];m.rotation.y+=dt*0.4*(i%2?1:-1)}}
 function lowPolyMis(){return `<h3>🔺 Floresta Low Poly</h3><p>Tudo feito de triângulos! Explore a floresta, suba os degraus do tronco até a casa na árvore e atravesse a ponte.</p><p>💎 Ache a caverna de cristais, 💧 o laguinho e as pedras grandonas perto do paredão.</p>`}
 
+/* ---------- mapa 12: Floresta Sombria (dark fantasy: pinheiros altos, névoa azul, ruínas antigas) ---------- */
+let DF_W=null,DF_C=null,DF_SH=[];
+function buildSombria(){
+ HALF=44;HT=60;seed=8181;CEIL=null;FALLY=-8;
+ scene.background=new THREE.Color('#7aa6e0');scene.fog=new THREE.Fog('#4f7cbc',2,38);
+ hemi.color.set('#b8d4ff');hemi.groundColor.set('#1a2c40');hemi.intensity=0.75;amb.color.set('#6f90c8');amb.intensity=0.16;key.color.set('#cfe0ff');key.intensity=0.45;key.position.set(-6,30,12);
+ const r=()=>rnd(),BX=(x0,y0,z0,x1,y1,z1)=>BOX.push({min:new V(Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1)),max:new V(Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1))});
+ const grain=tex(64,(x,s)=>{for(let i=0;i<s;i++)for(let j=0;j<s;j++){const v=200+Math.random()*55|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(i,j,1,1)}});
+ const stoneT=tex(128,(x,s)=>{x.fillStyle='#8a8f98';x.fillRect(0,0,s,s);for(let i=0;i<900;i++){const v=110+Math.random()*60|0;x.fillStyle=`rgba(${v},${v},${v+8},.5)`;x.fillRect(Math.random()*s,Math.random()*s,3,3)}
+  x.strokeStyle='rgba(40,45,55,.55)';x.lineWidth=2;for(let j=0;j<4;j++){x.beginPath();x.moveTo(0,j*32);x.lineTo(s,j*32);x.stroke();for(let i=0;i<3;i++){const xx=(i*48+(j%2)*24)%s;x.beginPath();x.moveTo(xx,j*32);x.lineTo(xx,j*32+32);x.stroke()}}
+  for(let i=0;i<14;i++){x.fillStyle='rgba(60,110,60,.35)';x.beginPath();x.arc(Math.random()*s,Math.random()*s,4+Math.random()*10,0,7);x.fill()}});
+ const mStone=new THREE.MeshLambertMaterial({map:stoneT}),mBark=new THREE.MeshLambertMaterial({color:'#3a332c',map:grain}),mNeedle=new THREE.MeshLambertMaterial({color:'#1f3a34',flatShading:true}),mFern=new THREE.MeshLambertMaterial({color:'#4a8a5a',flatShading:true,side:THREE.DoubleSide});
+ // ----- chão: morro de musgo que sobe pra frente -----
+ const GS=2,N=Math.round(2*HALF/GS),N1=N+1,H=new Float32Array(N1*N1),RU=[0,14],TW=[-15,-4];
+ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-HALF+i*GS,z=-HALF+j*GS;let h=z*0.16+Math.sin(x*0.13)*0.7+Math.cos(z*0.19+x*0.05)*0.6+(r()-0.5)*0.5;
+  const d=Math.max(Math.abs(x),Math.abs(z));if(d>34)h+=Math.min(16,(d-34)*1.8);
+  const rd=Math.hypot(x-RU[0],z-RU[1]);if(rd<9){const f=1-rd/9;h=h*(1-f)+(RU[1]*0.16+0.3)*f}
+  const td=Math.hypot(x-TW[0],z-TW[1]);if(td<5){const f=1-td/5;h=h*(1-f)+(TW[1]*0.16)*f}
+  if(i===0||j===0||i===N||j===N)h=Math.max(h,24);H[j*N1+i]=h}
+ const hAt=(i,j)=>H[j*N1+i];
+ GH=(x,z)=>{let u=(x+HALF)/GS,v=(z+HALF)/GS;u=Math.max(0,Math.min(N-1e-4,u));v=Math.max(0,Math.min(N-1e-4,v));const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j;
+  const a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1);return fu>fv?a+(b-a)*fu+(d-b)*fv:a+(d-c)*fu+(c-a)*fv};
+ {const P=[],C=[],U=[],col=new THREE.Color();
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x0=-HALF+i*GS,z0=-HALF+j*GS,x1=x0+GS,z1=z0+GS,a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1);
+   for(const t of[[[x0,a,z0],[x1,d,z1],[x1,b,z0]],[[x0,a,z0],[x0,c,z1],[x1,d,z1]]]){const sl=Math.max(Math.abs(t[0][1]-t[1][1]),Math.abs(t[1][1]-t[2][1]),Math.abs(t[0][1]-t[2][1]));
+    col.set(sl>2.2?'#4a5058':['#2d4a36','#335240','#2a4433','#3a5a3e'][r()*4|0]);for(const q of t){P.push(q[0],q[1],q[2]);C.push(col.r,col.g,col.b);U.push(q[0]*0.3,q[2]*0.3)}}}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,map:grain})))}
+ const tO=new THREE.Object3D(),inst=(geo,mat,list)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((f,k)=>{f(tO);tO.updateMatrix();im.setMatrixAt(k,tO.matrix)});scene.add(im);return im};
+ // ----- ruínas: arco, colunas quebradas, círculo de pedras e altar -----
+ const sbox=(x,y,z,w,h,d,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mStone);m.position.set(x,y+h/2,z);m.rotation.y=ry;scene.add(m);const c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry)),W=w*c+d*s,D=w*s+d*c;BX(x-W/2,y,z-D/2,x+W/2,y+h,z+D/2);return m};
+ {const[cx,cz]=RU,fy=GH(cx,cz)-0.1;
+  sbox(cx-2.2,fy,cz,1,5,1);sbox(cx+2.2,fy,cz,1,5,1);sbox(cx,fy+5,cz,5.6,0.9,1.2);sbox(cx+1.2,fy+5.9,cz,1.6,0.5,1);
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2+0.2,x=cx+Math.cos(a)*7,z=cz+Math.sin(a)*7,h=k%3===0?1.2+r():2.4+r()*1.6;sbox(x,GH(x,z)-0.2,z,1.1,h,0.8,-a)}
+  for(const[x,z,h]of[[cx-4,cz-3,2.2],[cx+4.5,cz+2.5,3.4],[cx-3.5,cz+4,1.4]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.55,h,8),mStone);m.position.set(x,GH(x,z)+h/2-0.1,z);scene.add(m);BX(x-0.5,GH(x,z)-0.3,z-0.5,x+0.5,GH(x,z)+h,z+0.5)}
+  {const m=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,3,8),mStone);m.position.set(cx+5,GH(cx+5,cz-3)+0.45,cz-3);m.rotation.z=Math.PI/2;m.rotation.y=0.6;scene.add(m);BX(cx+3.8,GH(cx+5,cz-3)-0.2,cz-3.9,cx+6.2,GH(cx+5,cz-3)+1,cz-2.1)}
+  sbox(cx,fy,cz-4,2,1,1.2);
+  DF_C=new THREE.Mesh(new THREE.OctahedronGeometry(0.4,0),new THREE.MeshBasicMaterial({color:'#7fd8ff'}));DF_C.scale.set(1,1.7,1);DF_C.position.set(cx,fy+2.1,cz-4);scene.add(DF_C);
+  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(64,(x,s)=>{const gr=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,'rgba(170,230,255,.9)');gr.addColorStop(1,'rgba(120,200,255,0)');x.fillStyle=gr;x.fillRect(0,0,s,s)}),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.set(3,3,1);DF_C.add(gl);gl.scale.set(3/1,3/1.7,1)}
+ // ----- torre em ruínas (oca, com buracos pra escalar) -----
+ {const[tx,tz]=TW,fy=GH(tx,tz)-0.2,S=4.4,T=0.7;
+  for(let lv=0;lv<5;lv++){const y=fy+lv*1.8,h=1.8;for(const[sx,sz,w,d]of[[0,-S/2+T/2,S,T],[0,S/2-T/2,S,T],[-S/2+T/2,0,T,S],[S/2-T/2,0,T,S]]){
+   if((lv===0&&sz>0&&w>1)||(lv>=3&&r()<0.35)||(lv===4&&sx<0))continue;sbox(tx+sx,y,tz+sz,w,h-(lv===4?r()*1.2:0),d)}}
+  for(let k=0;k<6;k++){const a=k*1.05,y=fy+0.9+k*1.25;sbox(tx+Math.cos(a)*1.1,y,tz+Math.sin(a)*1.1,1.1,0.25,1.1)}
+  sbox(tx,fy+7.2,tz,S-1.4,0.3,S-1.4)}
+ // ----- pinheiros altíssimos -----
+ const free=(x,z)=>Math.hypot(x-RU[0],z-RU[1])>9.5&&Math.hypot(x-TW[0],z-TW[1])>4.5&&Math.hypot(x,z+30)>4&&Math.max(Math.abs(x),Math.abs(z))<36;
+ const TR=[];for(let k=0;k<1400&&TR.length<230;k++){const x=(r()-0.5)*72,z=(r()-0.5)*72;if(!free(x,z)||TR.some(t=>Math.abs(t[0]-x)<2.3&&Math.abs(t[1]-z)<2.3))continue;TR.push([x,z,0.22+r()*0.25,16+r()*10])}
+ inst(new THREE.CylinderGeometry(0.75,1,1,7),mBark,TR.map(([x,z,rr,h])=>o=>{o.position.set(x,GH(x,z)+h/2-0.3,z);o.rotation.set(0,r()*3,0);o.scale.set(rr,h,rr)}));
+ for(const[x,z,rr,h]of TR){const y=GH(x,z);BX(x-rr*0.8,y-0.5,z-rr*0.8,x+rr*0.8,y+h,z+rr*0.8)}
+ const cones=[];for(const[x,z,rr,h]of TR){const y=GH(x,z);for(let k=0;k<3;k++){const s=(2.4-k*0.6)*(0.8+rr),yy=y+h-5+k*2.2;cones.push(o=>{o.position.set(x,yy,z);o.rotation.set(0,r()*3,0);o.scale.set(s,3.2,s)})}}
+ inst(new THREE.ConeGeometry(1,1,7),mNeedle,cones);
+ // raízes e galhinhos secos embaixo (pra escalar um pouquinho)
+ const twigs=[];for(const[x,z,rr]of TR)if(r()<0.4){const a=r()*6.28,yy=GH(x,z)+1.5+r()*3;twigs.push(o=>{o.position.set(x+Math.cos(a)*(rr+0.4),yy,z+Math.sin(a)*(rr+0.4));o.rotation.set(0,-a,Math.PI/2-0.3);o.scale.set(0.06,1,0.06)});BX(x+Math.cos(a)*(rr+0.4)-0.25,yy-0.08,z+Math.sin(a)*(rr+0.4)-0.25,x+Math.cos(a)*(rr+0.4)+0.25,yy+0.08,z+Math.sin(a)*(rr+0.4)+0.25)}
+ if(twigs.length)inst(new THREE.CylinderGeometry(1,1,1,4),mBark,twigs);
+ // samambaias
+ {const fg=new THREE.ConeGeometry(0.6,0.5,5,1,true);const fs=[];for(let k=0;k<320;k++){const x=(r()-0.5)*70,z=(r()-0.5)*70;if(Math.max(Math.abs(x),Math.abs(z))>35)continue;const s=0.25+r()*0.35;fs.push(o=>{o.position.set(x,GH(x,z)+0.2*s,z);o.rotation.set(Math.PI,r()*3,0);o.scale.set(s*1.4,s,s*1.4)})}inst(fg,mFern,fs)}
+ // pedras com musgo
+ for(let k=0;k<26;k++){const x=(r()-0.5)*66,z=(r()-0.5)*66;if(!free(x,z))continue;const s=0.5+r()*1.2,y=GH(x,z);const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),mStone);m.position.set(x,y+s*0.35,z);m.scale.set(s*1.2,s*0.8,s);m.rotation.set(r(),r()*3,0);scene.add(m);BX(x-s*0.85,y-0.3,z-s*0.75,x+s*0.85,y+s*0.95,z+s*0.75)}
+ // raios de luz entre as árvores
+ {const sm=new THREE.MeshBasicMaterial({color:'#bfe4ff',transparent:true,opacity:0.07,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});DF_SH=[];
+  for(let k=0;k<10;k++){const x=(r()-0.5)*56,z=(r()-0.5)*56,m=new THREE.Mesh(new THREE.CylinderGeometry(0.6,2.6,28,8,1,true),sm.clone());m.position.set(x,GH(x,z)+13,z);m.rotation.z=0.25;m.rotation.y=r()*0.4;scene.add(m);DF_SH.push(m)}}
+ // vaga-lumes azuis
+ {const n=160,pos=new Float32Array(n*3),base=[];for(let k=0;k<n;k++){const x=(r()-0.5)*64,z=(r()-0.5)*64,y=GH(x,z)+0.6+r()*3.2;pos.set([x,y,z],k*3);base.push([x,y,z,r()*6.28])}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  DF_W=new THREE.Points(geo,new THREE.PointsMaterial({color:'#9fe8ff',size:0.14,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));DF_W.userData.base=base;scene.add(DF_W)}
+ const sy=GH(0,-30)+1.6;SPAWNS=[[0,sy,-30,Math.PI],[-1.2,sy,-29,Math.PI],[1.2,sy,-31,Math.PI]]}
+function sombriaTick(dt){if(DF_C){DF_C.rotation.y+=dt*0.8;DF_C.position.y+=Math.sin(clock*1.6)*0.003}
+ if(DF_W){const a=DF_W.geometry.attributes.position,b=DF_W.userData.base;for(let k=0;k<b.length;k++){const q=b[k];a.array[k*3]=q[0]+Math.sin(clock*0.5+q[3])*0.8;a.array[k*3+1]=q[1]+Math.sin(clock*0.9+q[3]*2)*0.35;a.array[k*3+2]=q[2]+Math.cos(clock*0.4+q[3])*0.8}a.needsUpdate=true;DF_W.material.opacity=0.6+Math.sin(clock*2)*0.3}
+ for(let i=0;i<DF_SH.length;i++)DF_SH[i].material.opacity=0.05+Math.sin(clock*0.3+i)*0.025}
+function sombriaMis(){return `<h3>🌲 Floresta Sombria</h3><p>Uma floresta antiga de pinheiros altíssimos, coberta de névoa azul.</p><p>Suba o morro até as 🏛️ ruínas e ache o 💎 cristal azul flutuando no altar. Depois escale a 🗼 torre em ruínas e olhe a floresta lá de cima!</p>`}
+
 /* ---------- mapa 9: Plano Livre (um chão cinza enorme e liso, pra brincar à vontade) ---------- */
 function buildBase(){
  HALF=128;HT=80;seed=9090;GH=()=>0;
@@ -4417,7 +4492,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(ride)rideTick(dt);else{const n=Math.min(5,Math.ceil(dt/0.008));for(let k=0;k<n;k++)stepMe(dt/n)}
   const a=1-Math.exp(-dt*14);
   for(const r of remote.values())if(r.tp){r.pos.lerp(r.tp,a);let d=r.ty-r.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));r.yaw+=d*a;r.hands[0].lerp(r.th[0],a);r.hands[1].lerp(r.th[1],a)}
-  net();if(world==='s')missions(dt);else if(world==='h')hamsterTick(dt);else if(world==='d')dreamTick(dt);else if(world==='g')gatoTick(dt);else if(world==='p')parkourTick(dt);else if(world==='a')terTick(dt);else if(world==='r')raveTick(dt);else if(world==='j')valeTick(dt);else if(world==='b'){}else if(world==='q')gillaTick(dt);else if(world==='f')lowPolyTick(dt);else mining(dt);musTick(dt);budTick(dt);
+  net();if(world==='s')missions(dt);else if(world==='h')hamsterTick(dt);else if(world==='d')dreamTick(dt);else if(world==='g')gatoTick(dt);else if(world==='p')parkourTick(dt);else if(world==='a')terTick(dt);else if(world==='r')raveTick(dt);else if(world==='j')valeTick(dt);else if(world==='b'){}else if(world==='q')gillaTick(dt);else if(world==='f')lowPolyTick(dt);else if(world==='n')sombriaTick(dt);else mining(dt);musTick(dt);budTick(dt);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
   if((logT-=dt)<=0){logT=0.5;for(const d of $('log').children){const o=now-d.t>14000?'0':'1';if(d.style.opacity!==o)d.style.opacity=o}}
   if(peersDirty&&(peerT-=dt)<=0){peerT=0.1;sbList()}
@@ -4437,11 +4512,11 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(started)motesTick(dt,now);vrRender();sticks();requestAnimationFrame(frame)}
 function begin(){P.n=clean($('nm').value.trim()||P.n);saveP();
  world=P.w;if(preview){dropEnt(preview);preview=null}
- if(world==='m')buildMina();else if(world==='h')buildHamster();else if(world==='d')buildDream();else if(world==='g')buildGato();else if(world==='p')buildParkour();else if(world==='a')buildTerror();else if(world==='r')buildRave();else if(world==='j')buildVale();else if(world==='b')buildBase();else if(world==='q')buildGilla();else if(world==='f')buildLowPoly();else buildSalas();
+ if(world==='m')buildMina();else if(world==='h')buildHamster();else if(world==='d')buildDream();else if(world==='g')buildGato();else if(world==='p')buildParkour();else if(world==='a')buildTerror();else if(world==='r')buildRave();else if(world==='j')buildVale();else if(world==='b')buildBase();else if(world==='q')buildGilla();else if(world==='f')buildLowPoly();else if(world==='n')buildSombria();else buildSalas();
  setSC(world==='g'&&P.s!==1&&P.s!==4?GSC:1);me=mkEnt('me',myLook());me.sc=SC;me.m.torso.visible=cam3;$('bCam').setAttribute('aria-pressed',String(cam3));spawn(me);yaw=me.yaw;pitch=-0.2;
  for(let i=0;i<2;i++){H2[i].a=null;H2[i].pw.copy(shoulder(i,basis(yaw)).add(handOff({x:0,y:0},i,basis(yaw))))}
  started=true;$('menu').classList.add('hide');$('hud').classList.remove('hide');
- if(world==='s'){$('stars').classList.remove('hide');$('bMis').textContent='📋'}else if(world==='h'||world==='d'||world==='g'||world==='p'||world==='j'||world==='b'||world==='q'||world==='f'){$('bMis').textContent='📋'}else if(world==='a'||world==='r'){$('bMis').textContent='📋';$('minep').classList.remove('hide')}else{$('minep').classList.remove('hide');$('bMis').textContent='🎒';$('bMis').setAttribute('aria-label','Mochila');hudMine()}
+ if(world==='s'){$('stars').classList.remove('hide');$('bMis').textContent='📋'}else if(world==='h'||world==='d'||world==='g'||world==='p'||world==='j'||world==='b'||world==='q'||world==='f'||world==='n'){$('bMis').textContent='📋'}else if(world==='a'||world==='r'){$('bMis').textContent='📋';$('minep').classList.remove('hide')}else{$('minep').classList.remove('hide');$('bMis').textContent='🎒';$('bMis').setAttribute('aria-label','Mochila');hudMine()}
  renderMis();applyPeers(lastList);motesInit();
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}
  if(musWant()){mus.volume=0.01;mus.play().catch(()=>{})}
