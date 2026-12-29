@@ -218,7 +218,7 @@ h1{background:linear-gradient(180deg,#fff3a8 0%,#f2d24b 45%,#e8a21a 100%);-webki
    <label>Teste do controle 🎮 (aperta os botões e mexe o analógico)</label><button type="button" id="bCal" style="margin:2px 0 8px;padding:8px 14px;border-radius:10px;border:2px solid #ffd54a;background:#3a3010;color:#ffd54a;font-weight:700">🎮 Configurar controle</button><pre id="cTest" style="min-height:7.5em;margin:0;padding:8px;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:13px/1.4 monospace;white-space:pre-wrap">Nada recebido ainda…</pre>
    <label>Nuvi, o amiguinho nuvem ☁️</label><div class="row ch" id="cBud"></div>
    <label>Conta</label><div id="accBox"></div>
-   <p class="cred">Créditos: personagem Cara Comum: desenhado por quem joga o Gatolândia e montado em 3D pra este jogo; Mascarado e Estrelo: feitos no estilo do Cara Comum, a pedido de quem joga; mapa Backrooms do Gilla: feito pelo criador do Gilla, usado com permissão (carregado com o GLTFLoader do three.js, licença MIT); Silly Monke: feito pra este jogo, a partir do modelo base CC0 do NachoEngine (GorillaPlayerModelModProject), com texturas e rosto próprios; modelo 3D do gorila por Play Gilla, usado com permissão e modificado (formato do corpo, cabeça, braços e mãos); as texturas do gorila foram feitas novas pro Gatolândia. modelo do gato “Cat - PS1 Low Poly (Rigged)” por Wersaus33 (sketchfab.com/wersaus33), licença CC BY 4.0. Modificado: as patas da frente viraram os braços do jogo. Modelo do cachorro “PS1 Dog” (as patas da frente viraram os braços do jogo). Modelo do Gorila PS1 “PS1 Style Gorilla -- Fully Rigged” por aaronturnbull700 (sketchfab.com/aaronturnbull700), licença CC BY 4.0. Modificado: cortado na cintura (sem pernas) e os braços separados em braço, antebraço e mão pra seguir os braços do jogo.</p>
+   <p class="cred">Créditos: personagem Cara Comum: desenhado por quem joga o Gatolândia e montado em 3D pra este jogo; Tillin e Anklager: versões simples no estilo do Cara Comum, inspiradas em personagens que quem joga gosta (Tillin, de The Pink Valley, e Anklager, de Doctor Nowhere); mapa Backrooms do Gilla: feito pelo criador do Gilla, usado com permissão (carregado com o GLTFLoader do three.js, licença MIT); Silly Monke: feito pra este jogo, a partir do modelo base CC0 do NachoEngine (GorillaPlayerModelModProject), com texturas e rosto próprios; modelo 3D do gorila por Play Gilla, usado com permissão e modificado (formato do corpo, cabeça, braços e mãos); as texturas do gorila foram feitas novas pro Gatolândia. modelo do gato “Cat - PS1 Low Poly (Rigged)” por Wersaus33 (sketchfab.com/wersaus33), licença CC BY 4.0. Modificado: as patas da frente viraram os braços do jogo. Modelo do cachorro “PS1 Dog” (as patas da frente viraram os braços do jogo). Modelo do Gorila PS1 “PS1 Style Gorilla -- Fully Rigged” por aaronturnbull700 (sketchfab.com/aaronturnbull700), licença CC BY 4.0. Modificado: cortado na cintura (sem pernas) e os braços separados em braço, antebraço e mão pra seguir os braços do jogo.</p>
   </div>
   <div class="mfoot"><button class="go" id="play">Jogar</button><span class="net" id="net">Procurando outros jogadores…</span></div>
  </div>
@@ -2979,12 +2979,12 @@ const CC_STAR=(()=>{const s=new THREE.Shape(),P=[[0,0.2],[0.06,0.07],[0.34,0.06]
  const g=new THREE.ExtrudeGeometry(s,{depth:0.05,bevelEnabled:true,bevelThickness:0.015,bevelSize:0.012,bevelSegments:2});g.translate(0,0,-0.025);return g})();
 function ccChar(o,me){const g=new THREE.Group(),col=COLS[o.c]||'#fff',cc=new THREE.Group(),T=o.s;
  const head=new THREE.Group();head.position.y=0.86;cc.add(head);
- if(T===9){// Mascarado: máscara branca sorrindo
+ if(T===9){// Tillin: máscara branca sorrindo
   const h=new THREE.Mesh(CC_HEAD,CC_W);h.scale.set(0.95,1.1,1);head.add(h);
   for(const s of[-1,1]){const e=new THREE.Mesh(CC_DOT,CC_K);e.scale.set(0.6,2.3,0.4);e.position.set(s*0.052,0.045,0.15);head.add(e)}
   const sm=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.009,6,20,Math.PI),CC_K);sm.rotation.z=Math.PI;sm.position.set(0,-0.01,0.148);sm.rotation.x=-0.25;head.add(sm);
   const nk=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,0.08,12),CC_W);nk.position.y=-0.17;head.add(nk);
- }else if(T===10){// Estrelo: cabeça de estrela com um olho e gorro
+ }else if(T===10){// Anklager: cabeça de estrela com um olho e gorro
   const st=new THREE.Mesh(CC_STAR,CC_W);st.scale.setScalar(1.05);head.add(st);
   const ey=new THREE.Mesh(new THREE.CircleGeometry(0.06,24),CC_EYE);ey.scale.set(1.5,0.8,1);ey.position.set(0,0.02,0.043);head.add(ey);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.007,6,24),CC_K);rim.scale.set(1.5,0.8,1);rim.position.set(0,0.02,0.044);head.add(rim);
@@ -3365,7 +3365,7 @@ function buildMenu(){
  if(HATNEED[P.h]>stars())P.h=0;
  choices($('hats'),HATS,P.h,i=>{P.h=i;refreshPreview()},i=>HATNEED[i]>stars()?HATNEED[i]+'⭐':false);
  choices($('faces'),FACES,P.o,i=>{P.o=i;refreshPreview()});
- choices($('chr'),['🦍 Gorila','🐱 Gato','🐵 Clássico','🦧 Gorila Prateado','🐶 Cachorro','🔷 Gorila Low Poly','🦍 Gorila PS1','🐵 Silly Monke','🤍 Cara Comum','🎭 Mascarado','⭐ Estrelo'],P.s,i=>{P.s=i;$('skW').hidden=P.s!==7;refreshPreview()});
+ choices($('chr'),['🦍 Gorila','🐱 Gato','🐵 Clássico','🦧 Gorila Prateado','🐶 Cachorro','🔷 Gorila Low Poly','🦍 Gorila PS1','🐵 Silly Monke','🤍 Cara Comum','🎭 Tillin','⭐ Anklager'],P.s,i=>{P.s=i;$('skW').hidden=P.s!==7;refreshPreview()});
  $('skW').hidden=P.s!==7;choices($('sks'),SM_SKINS.map(s=>s.n),P.v,i=>{P.v=i;refreshPreview()});
  choices($('cMus'),['Em missão','Sempre','Desligada'],musMode,i=>{musMode=i;CFG.mus=MUSM[i];saveC();musBtn()});
  $('cVol').value=CFG.vol;$('cVol').oninput=()=>{CFG.vol=+$('cVol').value;saveC()};
