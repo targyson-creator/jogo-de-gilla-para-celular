@@ -3030,8 +3030,8 @@ function ccChar(o,me){const g=new THREE.Group(),col=COLS[o.c]||'#fff',cc=new THR
 /* ---------- personagem Mongh (modelo do Blender com ossos: os braços dobram, tudo numa peça só) ---------- */
 let MG_BUF=null,MG_WAIT=[],MG_LOAD=false;const MG_K=1.35,MG_HEAD=0.42;let MG_EYE=null;
 function mgEyeTex(){if(MG_EYE)return MG_EYE;const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,64,128);
- const gr=x.createLinearGradient(0,0,0,40);gr.addColorStop(0,'#050403');gr.addColorStop(0.42,'#0a0705');gr.addColorStop(0.5,'#6b3a12');gr.addColorStop(0.85,'#a8682a');gr.addColorStop(1,'#3a2210');x.fillStyle=gr;x.fillRect(0,0,64,40);
- x.fillStyle='rgba(255,255,255,.95)';x.fillRect(6,8,9,7);x.fillRect(38,20,5,4);MG_EYE=new THREE.CanvasTexture(c);MG_EYE.flipY=false;return MG_EYE}
+ const gr=x.createLinearGradient(0,0,0,60);gr.addColorStop(0,'#030202');gr.addColorStop(0.5,'#080504');gr.addColorStop(0.58,'#5a300f');gr.addColorStop(0.9,'#9a5f26');gr.addColorStop(1,'#2a1608');x.fillStyle=gr;x.fillRect(0,0,64,60);
+ x.fillStyle='#1a0f08';x.fillRect(0,60,64,6);x.fillStyle='rgba(255,255,255,.95)';x.fillRect(6,10,10,9);x.fillRect(38,26,6,5);MG_EYE=new THREE.CanvasTexture(c);MG_EYE.flipY=false;return MG_EYE}
 function mgLoad(){if(MG_BUF||MG_LOAD)return;MG_LOAD=true;
  const js=(src,ok)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{MG_LOAD=false;toast('Não deu pra carregar o Mongh 😢')};document.head.appendChild(s)};
  const go=()=>{const bin=atob(window.MONGH_GLB),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.MONGH_GLB=null;MG_BUF=u.buffer;const w=MG_WAIT;MG_WAIT=[];w.forEach(mgFill)};
@@ -3062,7 +3062,7 @@ function monghPose(e,m,sc){const R=m.mg,fp=e.kind==='me'&&!cam3;
  m.torso.position.copy(e.pos);m.torso.scale.setScalar(sc);
  for(let i=0;i<2;i++){m.fists[i].position.copy(e.hands[i]);m.fists[i].rotation.y=e.yaw+Math.PI;m.fists[i].scale.setScalar(sc)}
  if(!R.root)return;const k=MG_K*sc,r=R.root;
- r.position.copy(e.pos).addScaledVector(UP,-MG_HEAD*k);r.rotation.set(0,e.yaw+Math.PI,0);r.scale.setScalar(k);
+ r.position.copy(e.pos).addScaledVector(UP,-MG_HEAD*k);{const gy=e.gy!=null?e.gy:groundUnder(e.pos);if(isFinite(gy)&&e.pos.y-gy<2.5*k&&r.position.y<gy)r.position.y=gy}r.rotation.set(0,e.yaw+Math.PI,0);r.scale.setScalar(k);
  for(const b of R.bones){b.quaternion.copy(b.userData.q0);b.scale.set(1,1,1)}
  R.head.scale.setScalar(fp?0.001:1);r.updateMatrixWorld(true);
  // qual mão vai em qual braço
