@@ -226,7 +226,7 @@ h1{background:linear-gradient(180deg,#fff3a8 0%,#f2d24b 45%,#e8a21a 100%);-webki
    <label>Teste do controle 🎮 (aperta os botões e mexe o analógico)</label><button type="button" id="bCal" style="margin:2px 0 8px;padding:8px 14px;border-radius:10px;border:2px solid #ffd54a;background:#3a3010;color:#ffd54a;font-weight:700">🎮 Configurar controle</button><pre id="cTest" style="min-height:7.5em;margin:0;padding:8px;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:13px/1.4 monospace;white-space:pre-wrap">Nada recebido ainda…</pre>
    <label>Nuvi, o amiguinho nuvem ☁️</label><div class="row ch" id="cBud"></div>
    <label>Conta</label><div id="accBox"></div>
-   <p class="cred">Créditos: adesivos: carinhas e desenhos mandados por quem joga, em várias cores; fonte Letra Pontuda: feita a partir das letras que quem joga mandou; personagem Cara Comum: desenhado por quem joga o Gatolândia e montado em 3D pra este jogo; Tillin e Anklager: versões simples no estilo do Cara Comum, inspiradas em personagens que quem joga gosta (Tillin, de The Pink Valley, e Anklager, de Doctor Nowhere); mapa Backrooms do Gilla: feito pelo criador do Gilla, usado com permissão (carregado com o GLTFLoader do three.js, licença MIT); Silly Monke: feito pra este jogo, a partir do modelo base CC0 do NachoEngine (GorillaPlayerModelModProject), com texturas e rosto próprios; modelo 3D do gorila por Play Gilla, usado com permissão e modificado (formato do corpo, cabeça, braços e mãos); as texturas do gorila foram feitas novas pro Gatolândia. modelo do gato “Cat - PS1 Low Poly (Rigged)” por Wersaus33 (sketchfab.com/wersaus33), licença CC BY 4.0. Modificado: as patas da frente viraram os braços do jogo. Modelo do cachorro “PS1 Dog” (as patas da frente viraram os braços do jogo). Modelo do Gorila PS1 “PS1 Style Gorilla -- Fully Rigged” por aaronturnbull700 (sketchfab.com/aaronturnbull700), licença CC BY 4.0. Modificado: cortado na cintura (sem pernas) e os braços separados em braço, antebraço e mão pra seguir os braços do jogo.</p>
+   <p class="cred">Créditos: personagem Mongh e mapa Vale do Mongh: ideia de quem joga, feitos no Blender pra este jogo; adesivos: carinhas e desenhos mandados por quem joga, em várias cores; fonte Letra Pontuda: feita a partir das letras que quem joga mandou; personagem Cara Comum: desenhado por quem joga o Gatolândia e montado em 3D pra este jogo; Tillin e Anklager: versões simples no estilo do Cara Comum, inspiradas em personagens que quem joga gosta (Tillin, de The Pink Valley, e Anklager, de Doctor Nowhere); mapa Backrooms do Gilla: feito pelo criador do Gilla, usado com permissão (carregado com o GLTFLoader do three.js, licença MIT); Silly Monke: feito pra este jogo, a partir do modelo base CC0 do NachoEngine (GorillaPlayerModelModProject), com texturas e rosto próprios; modelo 3D do gorila por Play Gilla, usado com permissão e modificado (formato do corpo, cabeça, braços e mãos); as texturas do gorila foram feitas novas pro Gatolândia. modelo do gato “Cat - PS1 Low Poly (Rigged)” por Wersaus33 (sketchfab.com/wersaus33), licença CC BY 4.0. Modificado: as patas da frente viraram os braços do jogo. Modelo do cachorro “PS1 Dog” (as patas da frente viraram os braços do jogo). Modelo do Gorila PS1 “PS1 Style Gorilla -- Fully Rigged” por aaronturnbull700 (sketchfab.com/aaronturnbull700), licença CC BY 4.0. Modificado: cortado na cintura (sem pernas) e os braços separados em braço, antebraço e mão pra seguir os braços do jogo.</p>
   </div>
   <div class="mfoot"><button class="go" id="play">Jogar</button><span class="net" id="net">Procurando outros jogadores…</span></div>
  </div>
@@ -457,7 +457,7 @@ const BAGS=[{n:15,p:0},{n:30,p:60},{n:50,p:260}];
 const ORES=[{n:'Quartzo',c:'#dff1ff',hp:3,v:1,t:0},{n:'Ametista',c:'#a45cff',hp:4,v:3,t:0},{n:'Citrino',c:'#ffa53a',hp:6,v:6,t:1},{n:'Esmeralda',c:'#2fe07a',hp:9,v:12,t:2},{n:'Safira',c:'#2f7bff',hp:12,v:25,t:3},{n:'Rubi',c:'#ff2f5a',hp:18,v:60,t:4}];
 const old=LS('salas-rp',{});
 const P=Object.assign({n:'Gorila '+(10+Math.floor(Math.random()*89)),c:Math.floor(Math.random()*6),h:0,f:0,o:0,w:'s'},old,LS('gl-player',{}));
-P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7||P.s===8||P.s===9||P.s===10?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j'&&P.w!=='b'&&P.w!=='q'&&P.w!=='f'&&P.w!=='n'&&P.w!=='c'&&P.w!=='v')P.w='s';
+P.s=P.s===1||P.s===2||P.s===3||P.s===4||P.s===5||P.s===6||P.s===7||P.s===8||P.s===9||P.s===10||P.s===11?P.s:0;P.v=Math.abs(Math.floor(+P.v||0))%20;P.c%=COLS.length;P.h%=HATS.length;P.f%=FURS.length;P.o%=FACES.length;if(P.w!=='m'&&P.w!=='h'&&P.w!=='d'&&P.w!=='g'&&P.w!=='p'&&P.w!=='a'&&P.w!=='r'&&P.w!=='j'&&P.w!=='b'&&P.w!=='q'&&P.w!=='f'&&P.w!=='n'&&P.w!=='c'&&P.w!=='v')P.w='s';
 const CFG=Object.assign({mus:LS('salas-rp-mus','missão'),vol:45,sfx:1,gore:0,sens:100,joy:60,gfx:1,cam:0,arm:65,bud:1},LS('gl-cfg',{}));CFG.arm=Math.max(30,Math.min(150,+CFG.arm||65));
 const MINE=Object.assign({coins:0,pick:0,bag:0,inv:[0,0,0,0,0,0]},LS('gl-mina',{}));
 let started=false;const saveP=()=>SS('gl-player',P),saveC=()=>SS('gl-cfg',CFG),saveM=()=>SS('gl-mina',MINE);
@@ -3027,10 +3027,65 @@ function ccChar(o,me){const g=new THREE.Group(),col=COLS[o.c]||'#fff',cc=new THR
  const bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));bub.scale.set(2.2,0.86,1);bub.position.y=1.75;bub.visible=false;bub.renderOrder=6;torso.add(bub);
  if(me){torso.visible=false;tag.visible=false}
  scene.add(g);return{g,torso,arms,fists,tag,bub,pick,sw,cc}}
+/* ---------- personagem Mongh (modelo do Blender com ossos: os braços dobram, tudo numa peça só) ---------- */
+let MG_BUF=null,MG_WAIT=[],MG_LOAD=false;const MG_K=1.35,MG_HEAD=0.42;let MG_EYE=null;
+function mgEyeTex(){if(MG_EYE)return MG_EYE;const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,64,128);
+ const gr=x.createLinearGradient(0,0,0,40);gr.addColorStop(0,'#050403');gr.addColorStop(0.42,'#0a0705');gr.addColorStop(0.5,'#6b3a12');gr.addColorStop(0.85,'#a8682a');gr.addColorStop(1,'#3a2210');x.fillStyle=gr;x.fillRect(0,0,64,40);
+ x.fillStyle='rgba(255,255,255,.95)';x.fillRect(6,8,9,7);x.fillRect(38,20,5,4);MG_EYE=new THREE.CanvasTexture(c);MG_EYE.flipY=false;return MG_EYE}
+function mgLoad(){if(MG_BUF||MG_LOAD)return;MG_LOAD=true;
+ const js=(src,ok)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{MG_LOAD=false;toast('Não deu pra carregar o Mongh 😢')};document.head.appendChild(s)};
+ const go=()=>{const bin=atob(window.MONGH_GLB),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.MONGH_GLB=null;MG_BUF=u.buffer;const w=MG_WAIT;MG_WAIT=[];w.forEach(mgFill)};
+ const need=()=>window.MONGH_GLB?go():js('mongh/mongh.js',go);
+ window.THREE.GLTFLoader?need():js('gilla/GLTFLoader.js',need)}
+function mgFill(R){if(R.dead)return;new THREE.GLTFLoader().parse(MG_BUF.slice(0),'',gl=>{if(R.dead)return;const r=gl.scene;
+  r.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(m.name==='Olho'){m.map=mgEyeTex();m.color.set('#ffffff');m.roughness=0.15;m.needsUpdate=true;continue}for(const k of['map','normalMap'])if(m[k]){if(k==='map')m[k].encoding=THREE.LinearEncoding;m[k].anisotropy=4}m.color.convertLinearToSRGB();if(m.emissive)m.emissive.convertLinearToSRGB();m.needsUpdate=true}}});
+  const B=n=>r.getObjectByName(n);R.bones=['corpo','cabeca','bracoE','antebracoE','maoE','bracoD','antebracoD','maoD'].map(B);
+  if(R.bones.some(b=>!b))return;R.bones.forEach(b=>b.userData.q0=b.quaternion.clone());R.head=B('cabeca');R.arm=[[B('bracoE'),B('antebracoE'),B('maoE')],[B('bracoD'),B('antebracoD'),B('maoD')]];
+  R.root=r;R.g.add(r)})}
+function monghChar(o,me){const g=new THREE.Group(),col=COLS[o.c]||'#fff',R={g,root:null,dead:false};
+ const torso=new THREE.Group(),arms=[new THREE.Object3D(),new THREE.Object3D()],fists=[new THREE.Group(),new THREE.Group()];arms.forEach(a=>g.add(a));fists.forEach(f=>g.add(f));
+ let pick=null;if(o.k!=null&&o.k>=0){pick=pickaxe(o.k);fists[1].add(pick)}
+ let sw=null;if(o.k===-2){sw=swordMesh();g.add(sw)}
+ g.add(torso);const tag=label(o.n,col);tag.position.y=0.75;torso.add(tag);
+ const bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));bub.scale.set(2.2,0.86,1);bub.position.y=1.35;bub.visible=false;bub.renderOrder=6;torso.add(bub);
+ if(me){tag.visible=false}
+ scene.add(g);if(MG_BUF)mgFill(R);else{MG_WAIT.push(R);mgLoad()}
+ return{g,torso,arms,fists,tag,bub,pick,sw,mg:R}}
+const _gq=new THREE.Quaternion(),_gq2=new THREE.Quaternion(),_gS=new V(),_gE=new V(),_gW=new V(),_gT=new V(),_gD=new V(),_gP=new V(),_gA=new V(),_gB=new V(),_gC=new V();
+function mgAim(b,from,to){if(from.lengthSq()<1e-10||to.lengthSq()<1e-10)return;_gq.setFromUnitVectors(from.normalize(),to.normalize());b.getWorldQuaternion(_gq2);_gq2.premultiply(_gq);
+ b.parent.getWorldQuaternion(_gq);b.quaternion.copy(_gq.invert().multiply(_gq2));b.updateMatrixWorld(true)}
+// gira o antebraço pra apontar pra mão, levando em conta o braço esticado
+const _gM=new THREE.Matrix4(),_gL=new V(),_gY=new V();
+function mgAimLocal(b,w){_gM.copy(b.parent.matrixWorld).invert();_gL.copy(w).transformDirection?0:0;_gL.copy(w);const e=_gM.elements;_gL.set(e[0]*w.x+e[4]*w.y+e[8]*w.z,e[1]*w.x+e[5]*w.y+e[9]*w.z,e[2]*w.x+e[6]*w.y+e[10]*w.z);if(_gL.lengthSq()<1e-12)return;_gL.normalize();
+ _gY.set(0,1,0).applyQuaternion(b.quaternion);_gq.setFromUnitVectors(_gY,_gL);b.quaternion.premultiply(_gq);b.updateMatrixWorld(true)}
+function monghPose(e,m,sc){const R=m.mg,fp=e.kind==='me'&&!cam3;
+ m.torso.position.copy(e.pos);m.torso.scale.setScalar(sc);
+ for(let i=0;i<2;i++){m.fists[i].position.copy(e.hands[i]);m.fists[i].rotation.y=e.yaw+Math.PI;m.fists[i].scale.setScalar(sc)}
+ if(!R.root)return;const k=MG_K*sc,r=R.root;
+ r.position.copy(e.pos).addScaledVector(UP,-MG_HEAD*k);r.rotation.set(0,e.yaw+Math.PI,0);r.scale.setScalar(k);
+ for(const b of R.bones){b.quaternion.copy(b.userData.q0);b.scale.set(1,1,1)}
+ R.head.scale.setScalar(fp?0.001:1);r.updateMatrixWorld(true);
+ // qual mão vai em qual braço
+ R.arm[0][0].getWorldPosition(_gA);R.arm[1][0].getWorldPosition(_gB);
+ const sw=_gA.distanceTo(e.hands[0])+_gB.distanceTo(e.hands[1])>_gA.distanceTo(e.hands[1])+_gB.distanceTo(e.hands[0]);
+ r.getWorldPosition(_gC);
+ for(let s=0;s<2;s++){const[U,L,H]=R.arm[s],h=e.hands[sw?1-s:s];
+  U.getWorldPosition(_gS);L.getWorldPosition(_gE);H.getWorldPosition(_gW);
+  let L1=_gS.distanceTo(_gE),L2=_gE.distanceTo(_gW);const d0=_gS.distanceTo(h),st=Math.max(1,Math.min(2.6,d0/((L1+L2)*0.97)));
+  if(st>1){U.scale.set(1,st,1);H.scale.set(1,1/st,1);U.updateMatrixWorld(true);L1*=st;L2*=st}
+  const d=Math.max(0.02,Math.min(d0,(L1+L2)*0.999));_gD.copy(h).sub(_gS).normalize();_gT.copy(_gS).addScaledVector(_gD,d);
+  const a=(L1*L1-L2*L2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,L1*L1-a*a));
+  // cotovelo pra baixo e pra fora
+  _gP.copy(_gS).sub(_gC);_gP.y=0;_gP.normalize().multiplyScalar(0.7);_gP.y-=1;_gP.addScaledVector(_gD,-_gP.dot(_gD));if(_gP.lengthSq()<1e-6)_gP.set(0,-1,0);_gP.normalize();
+  const Ed=_gA.copy(_gS).addScaledVector(_gD,a).addScaledVector(_gP,hh);
+  L.getWorldPosition(_gE);mgAim(U,_gB.copy(_gE).sub(_gS),_gC.clone().copy(Ed).sub(_gS));
+  L.getWorldPosition(_gE);mgAimLocal(L,_gW.copy(_gT).sub(_gE));
+  r.getWorldPosition(_gC)}}
+
 function ccPose(e,m,sc){const c=m.cc,fp=e.kind==='me'&&!cam3;c.position.copy(e.pos).addScaledVector(UP,-0.86*sc);c.rotation.y=e.yaw+Math.PI;c.scale.setScalar(sc*1.3);c.visible=!fp;
  c.children[0].position.y=0.86+Math.sin(clock*2.2+(e.pos.x||0))*0.012;
  for(let i=0;i<2;i++){m.fists[i].position.copy(e.hands[i]);m.fists[i].rotation.y=e.yaw+Math.PI;m.fists[i].scale.setScalar(sc)}}
-function gorilla(o,me){if(o.s===7)return sillyChar(o,me);if(o.s===8||o.s===9||o.s===10)return ccChar(o,me);if(o.k!=null&&o.k<=-3)return monChar(o,me);if(o.s===1)return catChar(o,me);if(o.s===4)return dogChar(o,me);if(o.s===5)return lpChar(o,me);if(o.s===6)return ps1Char(o,me);if(o.s!==2)return macChar(o,me);const g=new THREE.Group(),col=COLS[o.c]||'#fff',fc=FURS[o.f]||FURS[0];const fur=M(fc),skin=M('#7a6452'),band=M(col);
+function gorilla(o,me){if(o.s===11)return monghChar(o,me);if(o.s===7)return sillyChar(o,me);if(o.s===8||o.s===9||o.s===10)return ccChar(o,me);if(o.k!=null&&o.k<=-3)return monChar(o,me);if(o.s===1)return catChar(o,me);if(o.s===4)return dogChar(o,me);if(o.s===5)return lpChar(o,me);if(o.s===6)return ps1Char(o,me);if(o.s!==2)return macChar(o,me);const g=new THREE.Group(),col=COLS[o.c]||'#fff',fc=FURS[o.f]||FURS[0];const fur=M(fc),skin=M('#7a6452'),band=M(col);
  const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12),fur);body.scale.set(1.05,1,0.9);
  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),skin);chest.position.set(0,-0.02,-0.2);chest.scale.set(1,1,0.5);
  const head=new THREE.Group();head.position.set(0,0.42,-0.08);
@@ -3066,7 +3121,7 @@ function catChar(o,me){const g=new THREE.Group(),col=COLS[o.c]||'#fff',cb=catBod
 function pose(e){const m=e.m,sc=e.sc||1;if((m.sc||1)!==sc){m.sc=sc;m.torso.scale.setScalar(sc);m.fists.forEach(f=>f.scale.setScalar(sc));const k=sc>1?2/sc:1;m.tag.scale.set(1.6*k,0.4*k,1);m.bub.scale.set(2.2*k,0.86*k,1)}
  m.torso.position.copy(e.pos);m.torso.rotation.y=e.yaw;{const b=1+0.02*Math.sin(clock*2.3+(e.bp||(e.bp=Math.random()*6)));m.torso.scale.y=m.torso.scale.x*b}
  const B=basis(e.yaw);
- if(m.sil)silPose(e,m,sc);else if(m.cc)ccPose(e,m,sc);else if(m.mac)macPose(e,m,sc);else if(m.lp)lpPose(e,m,sc,B);else for(let i=0;i<2;i++){const s=e.pos.clone().add(shoulder(i,B,sc)),h=e.hands[i],d=h.clone().sub(s),l=Math.max(0.05,d.length());
+ if(m.mg)monghPose(e,m,sc);else if(m.sil)silPose(e,m,sc);else if(m.cc)ccPose(e,m,sc);else if(m.mac)macPose(e,m,sc);else if(m.lp)lpPose(e,m,sc,B);else for(let i=0;i<2;i++){const s=e.pos.clone().add(shoulder(i,B,sc)),h=e.hands[i],d=h.clone().sub(s),l=Math.max(0.05,d.length());
   const a=m.arms[i];if(e.kind==='me'&&!cam3){const s2=s.clone().addScaledVector(d,0.35);a.position.copy(s2).addScaledVector(d,0.325);a.scale.set(sc,l*0.65,sc)}else{a.position.copy(s).addScaledVector(d,0.5);a.scale.set(2*sc,l,2*sc)}
   a.quaternion.setFromUnitVectors(UP,d.normalize());m.fists[i].position.copy(h);m.fists[i].rotation.y=e.yaw;
   if(m.cleg)catLegPose(m.cleg[i],h,s,d,l,e,sc,B,i)}
@@ -3102,7 +3157,7 @@ function say(e,txt){const b=e.m.bub;if(b.material.map)b.material.map.dispose();b
 const ents=[];
 const look5=o=>[o.c,o.n,o.h,o.f,o.o,o.k,o.s,o.v|0].join('|');
 function mkEnt(kind,o){const e={kind,o:Object.assign({},o),key:look5(o),pos:new V(),vel:new V(),yaw:0,hands:[new V(),new V()],bubT:0,m:gorilla(o,kind==='me')};ents.push(e);return e}
-function dropEnt(e){scene.remove(e.m.g);if(e.sh)scene.remove(e.sh);const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)}
+function dropEnt(e){scene.remove(e.m.g);if(e.m.mg)e.m.mg.dead=true;if(e.sh)scene.remove(e.sh);const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)}
 function spawn(e){const s=SPAWNS[Math.floor(Math.random()*SPAWNS.length)];e.pos.set(s[0]+Math.random()-.5,s[1],s[2]+Math.random()-.5);e.vel.set(0,0,0);
  e.yaw=world==='s'?Math.atan2(e.pos.x-cs(5),e.pos.z-cs(5)):world==='p'||world==='r'||world==='j'||world==='b'||world==='q'||world==='f'||world==='n'||world==='c'||world==='v'?(s[3]||0):Math.atan2(e.pos.x,e.pos.z)}
 let me=null,cam3=!!CFG.cam,prev=null;
@@ -3248,7 +3303,7 @@ function applyPeers(list){lastList=list;
  const ck=cnt.s+','+cnt.m+','+cnt.h+','+cnt.d+','+stars()+','+MINE.coins;if(ck!==lastCnt||!started){lastCnt=ck;menuCounts(cnt)}
  const live=new Set();
  for(const{peer,pr}of list){if(!Array.isArray(pr.p)||!started||pr.w!==world)continue;live.add(peer);if(world==='h'&&pr.tt)ttMerge(pr.tt);
-  const o={n:clean(pr.n),c:Math.abs(Math.floor(num(pr.c)))%COLS.length,h:Math.abs(Math.floor(num(pr.a)))%HATS.length,f:Math.abs(Math.floor(num(pr.f)))%FURS.length,o:Math.abs(Math.floor(num(pr.o)))%FACES.length,s:pr.s===1||pr.s===2||pr.s===3||pr.s===4||pr.s===5||pr.s===6||pr.s===7||pr.s===8||pr.s===9||pr.s===10?pr.s:0,v:Math.abs(Math.floor(num(pr.v)))%20,k:world==='m'?Math.max(0,Math.min(PICKS.length-1,Math.floor(num(pr.k)))):world==='a'?(Math.floor(num(pr.k))<=-3?Math.max(-7,Math.floor(num(pr.k))):-1):-1};
+  const o={n:clean(pr.n),c:Math.abs(Math.floor(num(pr.c)))%COLS.length,h:Math.abs(Math.floor(num(pr.a)))%HATS.length,f:Math.abs(Math.floor(num(pr.f)))%FURS.length,o:Math.abs(Math.floor(num(pr.o)))%FACES.length,s:pr.s===1||pr.s===2||pr.s===3||pr.s===4||pr.s===5||pr.s===6||pr.s===7||pr.s===8||pr.s===9||pr.s===10||pr.s===11?pr.s:0,v:Math.abs(Math.floor(num(pr.v)))%20,k:world==='m'?Math.max(0,Math.min(PICKS.length-1,Math.floor(num(pr.k)))):world==='a'?(Math.floor(num(pr.k))<=-3?Math.max(-7,Math.floor(num(pr.k))):-1):-1};
   let r=remote.get(peer);const fresh=!r;
   if(!r||r.key!==look5(o)){const old=r;r=mkEnt('peer',o);r.peer=peer;r.sc=world==='g'&&o.s!==1&&o.s!==4?GSC:o.k<=-3?TER_MSC:1;r.mid=old?old.mid:undefined;if(old)dropEnt(old);remote.set(peer,r);r.pos.set(num(pr.p[0]),num(pr.p[1]),num(pr.p[2]))}
   r.tp=new V(num(pr.p[0]),num(pr.p[1]),num(pr.p[2]));r.ty=num(pr.y);if(world==='a'){r.gi=typeof pr.gi==='string'?pr.gi.slice(0,12):String(peer);r.tc=Math.floor(num(pr.tc))&3;r.td=pr.td?1:0;r.pwv=Array.isArray(pr.pw)?[Math.floor(num(pr.pw[0])),Math.floor(num(pr.pw[1]))]:null;r.sa=pr.sa?1:0;r.tr=typeof pr.tr==='number'&&isFinite(pr.tr)?Math.floor(pr.tr):-1}
@@ -3388,7 +3443,7 @@ function buildMenu(){
  if(HATNEED[P.h]>stars())P.h=0;
  choices($('hats'),HATS,P.h,i=>{P.h=i;refreshPreview()},i=>HATNEED[i]>stars()?HATNEED[i]+'⭐':false);
  choices($('faces'),FACES,P.o,i=>{P.o=i;refreshPreview()});
- choices($('chr'),['🦍 Gorila','🐱 Gato','🐵 Clássico','🦧 Gorila Prateado','🐶 Cachorro','🔷 Gorila Low Poly','🦍 Gorila PS1','🐵 Silly Monke','🤍 Cara Comum','🎭 Tillin','⭐ Anklager'],P.s,i=>{P.s=i;$('skW').hidden=P.s!==7;refreshPreview()});
+ choices($('chr'),['🦍 Gorila','🐱 Gato','🐵 Clássico','🦧 Gorila Prateado','🐶 Cachorro','🔷 Gorila Low Poly','🦍 Gorila PS1','🐵 Silly Monke','🤍 Cara Comum','🎭 Tillin','⭐ Anklager','🐵 Mongh'],P.s,i=>{P.s=i;$('skW').hidden=P.s!==7;refreshPreview()});
  $('skW').hidden=P.s!==7;choices($('sks'),SM_SKINS.map(s=>s.n),P.v,i=>{P.v=i;refreshPreview()});
  choices($('cMus'),['Em missão','Sempre','Desligada'],musMode,i=>{musMode=i;CFG.mus=MUSM[i];saveC();musBtn()});
  $('cVol').value=CFG.vol;$('cVol').oninput=()=>{CFG.vol=+$('cVol').value;saveC()};
