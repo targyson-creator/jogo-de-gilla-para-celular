@@ -1,0 +1,5 @@
+Backrooms do Gatolândia: mapa feito do zero no Blender.
+tex.py   -> cria as texturas (papel de parede, carpete, forro, luz, ouro, azulejo, madeira...)
+mapa.py  -> monta o mapa (labirinto, escritório, sala dourada, sala afundada, salão com rampa) e gera backrooms.glb + col.json
+rend.py  -> tira fotos realistas no Cycles
+backrooms.blend -> o arquivo do Blender (abra junto com as texturas geradas pelo tex.py)

@@ -8,3 +8,4 @@ node_modules/
 # build do PC (não vai pro git)
 gorila3d/backrooms/pc/build/
 *.zip
+gatolandia/pc/build/
