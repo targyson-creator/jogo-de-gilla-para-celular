@@ -394,7 +394,7 @@ const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e
    F = agarrar · segurar os 2 botões = esticar · Espaço = pular · 1 a 5 = itens · Esc = soltar o mouse */
 const PC=/Electron/i.test(navigator.userAgent)||(matchMedia('(pointer:fine)').matches&&!matchMedia('(any-pointer:coarse)').matches&&!('ontouchstart' in window));
 const MS=[{x:0,y:0,act:0},{x:0,y:0,act:0}],MB=[0,0];
-const pcLocked=()=>document.pointerLockElement===gl;
+const pcLocked=()=>document.pointerLockElement===gl;let pcOnce=false;
 if(PC){document.documentElement.classList.add('pc');looked=true;
  const stop=e=>{if(pcLocked())e.stopImmediatePropagation()};for(const t of['pointerdown','pointermove','pointerup'])gl.addEventListener(t,stop,true);
  gl.addEventListener('mousedown',e=>{if(!started)return;if(!pcLocked()){try{gl.requestPointerLock()}catch(_){}e.preventDefault()}});
@@ -405,17 +405,25 @@ if(PC){document.documentElement.classList.add('pc');looked=true;
  addEventListener('keyup',e=>{const i=e.code==='KeyX'?0:e.code==='KeyC'?1:-1;if(i<0)return;MS[i].act=0;MS[i].x=MS[i].y=0});
  addEventListener('blur',()=>{for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0});
  addEventListener('contextmenu',e=>e.preventDefault());
+ // TAB: solta o mouse pra clicar nos botões da tela; clicando no jogo ele volta
+ addEventListener('keydown',e=>{if(e.code!=='Tab'||!started)return;e.preventDefault();if(pcLocked()){try{document.exitPointerLock()}catch(_){}}else{try{gl.requestPointerLock()}catch(_){}}},true);
  addEventListener('mousemove',e=>{if(!pcLocked())return;const sv=CFG.sens/100,dx=e.movementX||0,dy=e.movementY||0;
   // segurando o botão esquerdo do mouse, o mouse sempre gira a câmera (mesmo andando com X/C)
   if(!MB[0]&&(MS[0].act||MS[1].act)){for(const m of MS)if(m.act){m.x+=dx*0.0065;m.y+=dy*0.0065;const l=Math.hypot(m.x,m.y);if(l>1){m.x/=l;m.y/=l}}}
   else{yaw-=dx*0.0026*sv;pitch=Math.max(-1.3,Math.min(1.1,pitch-dy*0.0022*sv))}});
- document.addEventListener('pointerlockchange',()=>{if(!pcLocked()){for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0}pcUI()});
+ document.addEventListener('pointerlockchange',()=>{if(pcLocked())pcOnce=true;if(!pcLocked()){for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0}pcUI()});
  addEventListener('keydown',e=>{if(!started||e.target.tagName==='INPUT')return;
   if(e.code==='KeyF'){e.preventDefault();pcGrab()}
+  else if(e.code==='KeyE'){e.preventDefault();pcPress()}
   else if(e.code==='Space'){e.preventDefault();const B_=me;if(B_&&(H2.some(h=>h.a)||B_.pos.y<GH(B_.pos.x,B_.pos.z)+RB+0.15*SC)){H2.forEach(h=>h.a=null);hist=[];held=false;B_.vel.y=Math.max(B_.vel.y,7.8*SV)}}
   else if(/^Digit[1-5]$/.test(e.code)&&world!=='b')lmUse(+e.code.slice(5)-1)});
  setInterval(pcUI,500)}
-function pcUI(){if(!PC)return;const el=$('pcLock');if(!el)return;if(!el.onclick)el.onclick=()=>{try{gl.requestPointerLock()}catch(_){}};const show=started&&!pcLocked()&&$('menu').classList.contains('hide');el.classList.toggle('hide',!show);$('pcDot').classList.toggle('hide',!pcLocked())}
+function pcUI(){if(!PC)return;const el=$('pcLock');if(!el)return;if(!el.onclick)el.onclick=()=>{try{gl.requestPointerLock()}catch(_){}};const free=started&&!pcLocked()&&$('menu').classList.contains('hide'),show=free&&!pcOnce;el.classList.toggle('hide',!show);$('pcFree').classList.toggle('hide',!(free&&pcOnce));$('pcDot').classList.toggle('hide',!pcLocked())}
+// E: aperta o botão de verdade (da base) que está no meio da mira, até 4 metros
+const _pr=new THREE.Raycaster();
+function pcPress(){if(world!=='b'||!BASE.btns.length){toast('AQUI NÃO TEM BOTÃO PRA APERTAR');return}_pr.setFromCamera({x:0,y:0},cam);_pr.far=4*SC;
+ const hits=_pr.intersectObjects(BASE.btns.map(b=>b.g),false);if(!hits.length){toast('MIRE NUM BOTÃO E APERTE E');tone([220,180],'square',0.05,0.04);return}
+ const b=BASE.btns.find(q=>q.g===hits[0].object);if(!b||b.cd>0)return;b.cd=0.45;b.g.position.y=b.y0-0.05;tone([1100,1500],'square',0.05,0.06,0.04);b.fn()}
 // F: o monstro estica as 2 mãos e agarra quem estiver na frente
 function pcGrab(){if(!me)return;if(!LMG.mon||LMG.ph!=='caca'||world==='b'){lmToast(world==='b'?'NA BASE NÃO DÁ PRA AGARRAR':'SÓ O MONSTRO AGARRA!');return}
  const B_=basis(yaw);let best=null,bd=2.4*SC;for(const p of lmPlayers()){if(p.mon||p.me)continue;const d=p.e.pos.distanceTo(me.pos),dir=p.e.pos.clone().sub(me.pos).setY(0).normalize();if(d<bd&&dir.dot(B_.f)>0.1){bd=d;best=p.e}}
@@ -648,7 +656,7 @@ function buildMenu(){
    Um jogador é sorteado pra ser o monstro. Quem é pego vira monstro também.
    Os humanos ganham se alguém sobreviver até o tempo acabar. Sozinho, os outros jogadores são do computador (bots).
    Online: o jogador com o menor id manda o relógio da rodada; cada humano vê sozinho se foi pego (fica justo pra quem está com internet lenta). */
-const LM_VER='14.1';let LM_GO='b';
+const LM_VER='14.2';let LM_GO='b';
 const LM_MAPS=[
  {w:'v',n:'VALE DO MONGH · NOITE',css:'m-vale wide',d:'Floresta realista feita no Blender, de noite: árvore gigante com casinha, cabana de troncos, lago e pedras. Monstro: A SOMBRA.'},
  {w:'l',n:'LABORATÓRIO',css:'m-lab',d:'Corredores de metal, tubos de vidro e luz vermelha de alarme.',soon:true}];
@@ -1543,10 +1551,11 @@ addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.w
 requestAnimationFrame(frame);
 }
 </script>
-<div id="pcLock" class="hide"><b>CLIQUE PRA JOGAR</b><span>🖱️ MOUSE · olhar<br>⌨️ SEGURE X / C e mexa o mouse · mão esquerda / direita<br>🖱️ SEGURE O BOTÃO ESQUERDO · girar a câmera mesmo andando<br>(puxe o mouse pra trás pra andar · empurre pra frente pra apertar botões)<br>⌨️ F · agarrar (monstro) &nbsp;·&nbsp; 🖱️ SEGURE OS 2 BOTÕES DO MOUSE · esticar<br>⌨️ ESPAÇO · pular &nbsp;·&nbsp; 1 a 5 · itens &nbsp;·&nbsp; ENTER · chat &nbsp;·&nbsp; ESC · soltar o mouse</span></div><div id="pcDot" class="hide"></div>
+<div id="pcLock" class="hide"><b>CLIQUE PRA JOGAR</b><span>🖱️ MOUSE · olhar<br>⌨️ SEGURE X / C e mexa o mouse · mão esquerda / direita<br>🖱️ SEGURE O BOTÃO ESQUERDO · girar a câmera mesmo andando<br>(puxe o mouse pra trás pra andar · empurre pra frente pra apertar botões)<br>⌨️ E · apertar o botão da base que está na mira<br>⌨️ F · agarrar (monstro) &nbsp;·&nbsp; 🖱️ SEGURE OS 2 BOTÕES DO MOUSE · esticar<br>⌨️ TAB · soltar o mouse pra clicar nos botões da tela<br>⌨️ ESPAÇO · pular &nbsp;·&nbsp; 1 a 5 · itens &nbsp;·&nbsp; ENTER · chat &nbsp;·&nbsp; ESC · soltar o mouse</span></div><div id="pcDot" class="hide"></div><div id="pcFree" class="hide">🖱️ MOUSE SOLTO · clique nos botões · <b>TAB</b> ou clique no jogo pra voltar</div>
 <style>#pcLock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(3,7,11,.62);cursor:pointer;font-family:Orbitron,monospace;text-align:center}
 #pcLock b{font-size:34px;color:#e8fbff;text-shadow:0 0 18px #19e6ff;letter-spacing:2px}#pcLock span{font:16px/1.9 'Share Tech Mono',monospace;color:#bfe9f5;max-width:760px}
 #pcDot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#e8fbff;box-shadow:0 0 6px #19e6ff;z-index:20;pointer-events:none}
-#pcLock.hide,#pcDot.hide{display:none}</style>
+#pcFree{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;padding:8px 18px;border-radius:12px;background:rgba(0,0,0,.72);border:2px solid #19e6ff;color:#fff;font:15px Orbitron,monospace;pointer-events:none;white-space:nowrap}#pcFree b{color:#19e6ff}
+#pcLock.hide,#pcDot.hide,#pcFree.hide{display:none}</style>
 </body>
 </html>

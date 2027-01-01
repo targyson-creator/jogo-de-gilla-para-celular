@@ -3182,7 +3182,7 @@ const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e
    botão esquerdo segurado = gira a câmera mesmo com X/C · Espaço = pular · Esc = soltar o mouse */
 const PC=/Electron/i.test(navigator.userAgent)||(matchMedia('(pointer:fine)').matches&&!matchMedia('(any-pointer:coarse)').matches&&!('ontouchstart' in window));
 const MS=[{x:0,y:0,act:0},{x:0,y:0,act:0}],MB=[0,0];
-const pcLocked=()=>document.pointerLockElement===gl;
+const pcLocked=()=>document.pointerLockElement===gl;let pcOnce=false;
 if(PC){document.documentElement.classList.add('pc');
  const stop=e=>{if(pcLocked())e.stopImmediatePropagation()};for(const t of['pointerdown','pointermove','pointerup'])gl.addEventListener(t,stop,true);
  gl.addEventListener('mousedown',e=>{if(!started)return;if(!pcLocked()){try{gl.requestPointerLock()}catch(_){}e.preventDefault()}});
@@ -3192,14 +3192,16 @@ if(PC){document.documentElement.classList.add('pc');
  addEventListener('keyup',e=>{const i=e.code==='KeyX'?0:e.code==='KeyC'?1:-1;if(i<0)return;MS[i].act=0;MS[i].x=MS[i].y=0});
  addEventListener('blur',()=>{for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0});
  addEventListener('contextmenu',e=>e.preventDefault());
+ // TAB: solta o mouse pra clicar nos botões da tela; clicando no jogo ele volta
+ addEventListener('keydown',e=>{if(e.code!=='Tab'||!started)return;e.preventDefault();if(pcLocked()){try{document.exitPointerLock()}catch(_){}}else{try{gl.requestPointerLock()}catch(_){}}},true);
  addEventListener('mousemove',e=>{if(!pcLocked())return;looked=true;const sv=CFG.sens/100,dx=e.movementX||0,dy=e.movementY||0;
   if(!MB[0]&&(MS[0].act||MS[1].act)){for(const m of MS)if(m.act){m.x+=dx*0.0065;m.y+=dy*0.0065;const l=Math.hypot(m.x,m.y);if(l>1){m.x/=l;m.y/=l}}}
   else{yaw-=dx*0.0026*sv;pitch=Math.max(-1.3,Math.min(1.1,pitch-dy*0.0022*sv))}});
- document.addEventListener('pointerlockchange',()=>{if(!pcLocked()){for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0}pcUI()});
+ document.addEventListener('pointerlockchange',()=>{if(pcLocked())pcOnce=true;if(!pcLocked()){for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0}pcUI()});
  addEventListener('keydown',e=>{if(!started||vrOn||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
   if(e.code==='Space'){e.preventDefault();const B_=me;if(B_&&(H2.some(h=>h.a)||B_.pos.y<GH(B_.pos.x,B_.pos.z)+RB+0.15*SC)){H2.forEach(h=>h.a=null);hist=[];held=false;B_.vel.y=Math.max(B_.vel.y,7.8*SV)}}});
  setInterval(pcUI,500)}
-function pcUI(){if(!PC)return;const el=$('pcLock');if(!el)return;if(!el.onclick)el.onclick=()=>{try{gl.requestPointerLock()}catch(_){}};const show=started&&!pcLocked()&&$('menu').classList.contains('hide');el.classList.toggle('hide',!show);$('pcDot').classList.toggle('hide',!pcLocked())}
+function pcUI(){if(!PC)return;const el=$('pcLock');if(!el)return;if(!el.onclick)el.onclick=()=>{try{gl.requestPointerLock()}catch(_){}};const free=started&&!pcLocked()&&$('menu').classList.contains('hide'),show=free&&!pcOnce;el.classList.toggle('hide',!show);$('pcFree').classList.toggle('hide',!(free&&pcOnce));$('pcDot').classList.toggle('hide',!pcLocked())}
 function kv(u,d,l,r){const x=(keys[r]?1:0)-(keys[l]?1:0),y=(keys[d]?1:0)-(keys[u]?1:0),m=Math.hypot(x,y);return m?{x:x/m,y:y/m}:null}
 
 /* ---------- jogador ---------- */
@@ -4775,10 +4777,11 @@ window._g=()=>({VL:()=>VL,HAM2:()=>HAM,lpChar,ps1Char,scene,pose,basis,TER:()=>T
 requestAnimationFrame(frame);
 }
 </script>
-<div id="pcLock" class="hide"><b>CLIQUE PRA JOGAR</b><span>🖱️ MOUSE · olhar<br>⌨️ SEGURE X / C e mexa o mouse · mão esquerda / direita<br>🖱️ SEGURE O BOTÃO ESQUERDO · girar a câmera mesmo andando<br>(puxe o mouse pra trás pra andar · empurre pra frente pra escalar)<br>⌨️ ESPAÇO · pular &nbsp;·&nbsp; ENTER · chat &nbsp;·&nbsp; F11 · tela cheia &nbsp;·&nbsp; ESC · soltar o mouse</span></div><div id="pcDot" class="hide"></div>
+<div id="pcLock" class="hide"><b>CLIQUE PRA JOGAR</b><span>🖱️ MOUSE · olhar<br>⌨️ SEGURE X / C e mexa o mouse · mão esquerda / direita<br>🖱️ SEGURE O BOTÃO ESQUERDO · girar a câmera mesmo andando<br>(puxe o mouse pra trás pra andar · empurre pra frente pra escalar)<br>⌨️ TAB · soltar o mouse pra clicar nos botões da tela<br>⌨️ ESPAÇO · pular &nbsp;·&nbsp; ENTER · chat &nbsp;·&nbsp; F11 · tela cheia &nbsp;·&nbsp; ESC · soltar o mouse</span></div><div id="pcDot" class="hide"></div><div id="pcFree" class="hide">🖱️ MOUSE SOLTO · clique nos botões · <b>TAB</b> ou clique no jogo pra voltar</div>
 <style>#pcLock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(40,28,6,.6);cursor:pointer;font-family:'Lilita One',sans-serif;text-align:center}
 #pcLock b{font-size:40px;color:#fff6d6;text-shadow:0 0 16px #ffb300,0 3px 0 #a86a00;letter-spacing:1px}#pcLock span{font:800 17px/1.9 Nunito,sans-serif;color:#fff1c2;max-width:760px}
 #pcDot{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:20;pointer-events:none}
-#pcLock.hide,#pcDot.hide{display:none}</style>
+#pcFree{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;padding:8px 18px;border-radius:12px;background:rgba(0,0,0,.72);border:2px solid #ffcf3f;color:#fff;font:15px 'Lilita One',sans-serif;pointer-events:none;white-space:nowrap}#pcFree b{color:#ffcf3f}
+#pcLock.hide,#pcDot.hide,#pcFree.hide{display:none}</style>
 </body>
 </html>

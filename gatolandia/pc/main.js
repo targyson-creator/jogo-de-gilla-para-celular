@@ -1,6 +1,8 @@
 // Gatolândia para PC (Windows)
 const {app,BrowserWindow,Menu}=require('electron');
 Menu.setApplicationMenu(null);
+// música e sons tocam direto, sem precisar clicar antes
+app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
 function abrir(){const w=new BrowserWindow({width:1280,height:720,backgroundColor:'#2a2410',title:'Gatolândia',autoHideMenuBar:true,
   webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
  w.loadFile('index.html');
