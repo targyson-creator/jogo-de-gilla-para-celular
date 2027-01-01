@@ -381,6 +381,33 @@ function up(e){if(look.id===e.pointerId)look.id=null;for(const j of joy)if(j.id=
 gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
 const keys={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}
  if(e.key==='Enter'&&started&&!vrOn){e.preventDefault();openChat();return}keys[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
+
+/* ---------- PC: mouse e teclado ----------
+   mouse = olhar · segurar botão esquerdo/direito e mexer o mouse = mão esquerda/direita (puxe pra trás pra andar)
+   F = agarrar · segurar os 2 botões = esticar · Espaço = pular · 1 a 5 = itens · Esc = soltar o mouse */
+const PC=/Electron/i.test(navigator.userAgent)||(matchMedia('(pointer:fine)').matches&&!matchMedia('(any-pointer:coarse)').matches&&!('ontouchstart' in window));
+const MS=[{x:0,y:0,act:0},{x:0,y:0,act:0}];
+const pcLocked=()=>document.pointerLockElement===gl;
+if(PC){document.documentElement.classList.add('pc');looked=true;
+ const stop=e=>{if(pcLocked())e.stopImmediatePropagation()};for(const t of['pointerdown','pointermove','pointerup'])gl.addEventListener(t,stop,true);
+ gl.addEventListener('mousedown',e=>{if(!started)return;if(!pcLocked()){try{gl.requestPointerLock()}catch(_){}e.preventDefault()}});
+ addEventListener('mousedown',e=>{if(!pcLocked())return;const i=e.button===0?0:e.button===2?1:-1;if(i<0)return;MS[i].act=1;MS[i].x=MS[i].y=0;e.preventDefault()});
+ addEventListener('mouseup',e=>{const i=e.button===0?0:e.button===2?1:-1;if(i<0)return;MS[i].act=0;MS[i].x=MS[i].y=0});
+ addEventListener('contextmenu',e=>e.preventDefault());
+ addEventListener('mousemove',e=>{if(!pcLocked())return;const sv=CFG.sens/100,dx=e.movementX||0,dy=e.movementY||0;
+  if(MS[0].act||MS[1].act){for(const m of MS)if(m.act){m.x+=dx*0.0065;m.y+=dy*0.0065;const l=Math.hypot(m.x,m.y);if(l>1){m.x/=l;m.y/=l}}}
+  else{yaw-=dx*0.0026*sv;pitch=Math.max(-1.3,Math.min(1.1,pitch-dy*0.0022*sv))}});
+ document.addEventListener('pointerlockchange',()=>{if(!pcLocked()){for(const m of MS){m.act=0;m.x=m.y=0}}pcUI()});
+ addEventListener('keydown',e=>{if(!started||e.target.tagName==='INPUT')return;
+  if(e.code==='KeyF'){e.preventDefault();pcGrab()}
+  else if(e.code==='Space'){e.preventDefault();const B_=me;if(B_&&(H2.some(h=>h.a)||B_.pos.y<GH(B_.pos.x,B_.pos.z)+RB+0.15*SC)){H2.forEach(h=>h.a=null);hist=[];held=false;B_.vel.y=Math.max(B_.vel.y,7.8*SV)}}
+  else if(/^Digit[1-5]$/.test(e.code)&&world!=='b')lmUse(+e.code.slice(5)-1)});
+ setInterval(pcUI,500)}
+function pcUI(){if(!PC)return;const el=$('pcLock');if(!el)return;if(!el.onclick)el.onclick=()=>{try{gl.requestPointerLock()}catch(_){}};const show=started&&!pcLocked()&&$('menu').classList.contains('hide');el.classList.toggle('hide',!show);$('pcDot').classList.toggle('hide',!pcLocked())}
+// F: o monstro estica as 2 mãos e agarra quem estiver na frente
+function pcGrab(){if(!me)return;if(!LMG.mon||LMG.ph!=='caca'||world==='b'){lmToast(world==='b'?'NA BASE NÃO DÁ PRA AGARRAR':'SÓ O MONSTRO AGARRA!');return}
+ const B_=basis(yaw);let best=null,bd=2.4*SC;for(const p of lmPlayers()){if(p.mon||p.me)continue;const d=p.e.pos.distanceTo(me.pos),dir=p.e.pos.clone().sub(me.pos).setY(0).normalize();if(d<bd&&dir.dot(B_.f)>0.1){bd=d;best=p.e}}
+ if(!best){lmToast('NINGUÉM PERTO PRA AGARRAR');tone([220,180],'square',0.06,0.05);return}LMG.fE=best;LMG.fT=0.45;tone([500,300],'sawtooth',0.08,0.06)}
 function kv(u,d,l,r){const x=(keys[r]?1:0)-(keys[l]?1:0),y=(keys[d]?1:0)-(keys[u]?1:0),m=Math.hypot(x,y);return m?{x:x/m,y:y/m}:null}
 
 /* ---------- jogador ---------- */
@@ -389,7 +416,7 @@ function armCurve(j){const m=Math.hypot(j.x,j.y);if(m<1e-4)return{x:0,y:0};const
 const H2=[{t:{x:0,y:0},a:null,n:null,pw:new V()},{t:{x:0,y:0},a:null,n:null,pw:new V()}];
 let hist=[],held=false,floorPush=false,clock=0;
 function stepMe(dt){if(lmFrozen()){me.vel.set(0,0,0);H2.forEach(h=>h.a=null);for(let i=0;i<2;i++)me.hands[i].copy(me.pos).add(shoulder(i,basis(yaw))).add(handOff({x:0,y:0},i,basis(yaw)));return}const e=me,B=basis(yaw);e.yaw=yaw;const prev=e.pos.clone();
- const kin=vrOn||vrAct()?vrArms(dt):[kv('KeyW','KeyS','KeyA','KeyD'),kv('ArrowUp','ArrowDown','ArrowLeft','ArrowRight')];
+ const kin=vrOn||vrAct()?vrArms(dt):[kv('KeyW','KeyS','KeyA','KeyD')||(MS[0].act?MS[0]:null),kv('ArrowUp','ArrowDown','ArrowLeft','ArrowRight')||(MS[1].act?MS[1]:null)];
  const T=[],D=[],fr=[0,1].map(i=>!kin[i]&&!joy[i].act);
  for(let i=0;i<2;i++){const h=H2[i],src=armCurve(kin[i]||joy[i]),k=Math.min(1,dt*(10+8*Math.min(1,CFG.arm/100)));const pt={x:h.t.x,y:h.t.y};h.t.x+=(src.x-h.t.x)*k;h.t.y+=(src.y-h.t.y)*k;
   // D = só o movimento do joystick (girar a câmera não conta como empurrão)
@@ -416,7 +443,7 @@ function stepMe(dt){if(lmFrozen()){me.vel.set(0,0,0);H2.forEach(h=>h.a=null);for
  if(g&&!an){const k=Math.pow(0.004,dt);e.vel.x*=k;e.vel.z*=k}
  // mão presa na parede: se o corpo não consegue ir aonde o joystick está puxando (algo bloqueia), a mão solta sozinha
  for(let i=0;i<2;i++){const h=H2[i];if(h.a&&h.n.y<=0.6&&h.a.distanceTo(e.pos.clone().add(T[i]))>0.5*SC)h.a=null}
- for(let i=0;i<2;i++){const h=H2[i],nh=lmNoHand(i);if(nh){h.a=null;e.hands[i].copy(nh===1?e.pos.clone().add(shoulder(i,B)).addScaledVector(UP,-0.3*SC):e.pos.clone().add(T[i]));continue}if(h.a){e.hands[i].copy(h.a);continue}
+ for(let i=0;i<2;i++){const h=H2[i],nh=lmNoHand(i);if(LMG.fT>0&&LMG.fE){h.a=null;e.hands[i].copy(LMG.fE.pos).addScaledVector(B.r,(i?1:-1)*0.22*(LMG.fE.sc||1));continue}if(nh){h.a=null;e.hands[i].copy(nh===1?e.pos.clone().add(shoulder(i,B)).addScaledVector(UP,-0.3*SC):e.pos.clone().add(T[i]));continue}if(h.a){e.hands[i].copy(h.a);continue}
   const p=e.pos.clone().add(T[i]),wh=segHit(e.pos,p),s=wh||pointSolid(p);
   const grab=!fr[i]&&s&&D[i].dot(B.f)<=0.0025*SC&&D[i].dot(s.n)<=0.0025*SC&&(s.n.y<=0.6||D[i].dot(B.f)<-0.8*SC*dt||D[i].dot(s.n)<-0.8*SC*dt);
   if(grab){h.a=s.pt;h.n=s.n;h.push=null;h.age=0;e.hands[i].copy(s.pt)}else e.hands[i].copy(s?s.pt:p)}
@@ -567,7 +594,7 @@ let toastT=0;function toast(s){$('toast').textContent=s;$('toast').classList.add
 // joystick fixo no canto da tela (não segue o dedo)
 function stickBase(i){const dx=Math.max(JR+20,Math.min(W/2-JR-20,W*.16)),dy=H-JR-45;return[i?W-dx:dx,dy]}
 function sticks(){const k=started+'|'+W+'|'+H+'|'+JR+'|'+world+'|'+looked+'|'+joy.map(j=>j.act?[j.ox|0,j.oy|0,(j.x*40)|0,(j.y*40)|0]:'-').join(';');if(k===stickKey)return;stickKey=k;
- ux.setTransform(DPR,0,0,DPR,0,0);ux.clearRect(0,0,W,H);if(!started)return;const dx=Math.max(JR+20,Math.min(W/2-JR-20,W*.16)),dy=H-JR-45;
+ ux.setTransform(DPR,0,0,DPR,0,0);ux.clearRect(0,0,W,H);if(!started||PC)return;const dx=Math.max(JR+20,Math.min(W/2-JR-20,W*.16)),dy=H-JR-45;
  joy.forEach((j,i)=>{const bx=j.act?j.ox:(i?W-dx:dx),by=j.act?j.oy:dy,a=j.act?1:0.6;
   // base: vidro escuro com anel dourado e setinhas
   ux.globalAlpha=0.55*a;let g=ux.createRadialGradient(bx,by,JR*0.2,bx,by,JR);g.addColorStop(0,'rgba(10,40,50,.3)');g.addColorStop(1,'rgba(2,8,12,.8)');ux.fillStyle=g;ux.beginPath();ux.arc(bx,by,JR,0,7);ux.fill();
@@ -608,7 +635,7 @@ function buildMenu(){
    Um jogador é sorteado pra ser o monstro. Quem é pego vira monstro também.
    Os humanos ganham se alguém sobreviver até o tempo acabar. Sozinho, os outros jogadores são do computador (bots).
    Online: o jogador com o menor id manda o relógio da rodada; cada humano vê sozinho se foi pego (fica justo pra quem está com internet lenta). */
-const LM_VER='13.7';let LM_GO='b';
+const LM_VER='13.8';let LM_GO='b';
 const LM_MAPS=[
  {w:'v',n:'VALE DO MONGH · NOITE',css:'m-vale wide',d:'Floresta realista feita no Blender, de noite: árvore gigante com casinha, cabana de troncos, lago e pedras. Monstro: A SOMBRA.'},
  {w:'l',n:'LABORATÓRIO',css:'m-lab',d:'Corredores de metal, tubos de vidro e luz vermelha de alarme.',soon:true}];
@@ -743,16 +770,16 @@ function lmCatchTick(dt){if(LMG.hintT>0)LMG.hintT-=dt;if(LMG.ph!=='caca')return;
  else if(!GRB.some(g=>g.hold))for(const b of LMB){if(b.bot.mon||lmGrabbing(b))continue;const parts=[b.pos,b.hands[0],b.hands[1]],R=0.42+0.12*SC;
   const n=me.hands.filter(h=>parts.some(p=>h.distanceTo(p)<R)).length;
   if(n>=2){b.bot.mon=true;lmGrab(b,me,()=>lmBotLook(b),true);LM.coins+=10;LM.caught++;lmSave();lmToast('SEGUROU '+b.o.n+'! AGORA PUXE! 🤲',1);coin();break}
-  if(n===1||lmTouch(me,b.pos,SC)){b.bot.slow=Math.max(b.bot.slow,0.5);if(!(LMG.hintT>0)){LMG.hintT=2.5;lmToast('SEGURE COM AS 2 MÃOS! 🤲')}}}
+  if(n===1||lmTouch(me,b.pos,SC)){b.bot.slow=Math.max(b.bot.slow,0.5);if(!(LMG.hintT>0)){LMG.hintT=2.5;lmToast(PC?'APERTE F PRA AGARRAR!':'SEGURE COM AS 2 MÃOS! 🤲')}}}
  for(const m of LMB)if(m.bot.mon&&m.bot.stun<=0)for(const b of LMB)if(!b.bot.mon&&!lmGrabbing(m)&&lmTouch(m,b.pos,m.sc)){b.bot.mon=true;lmGrab(b,m,()=>{toast(b.o.n+' VIROU MONSTRO');return lmBotLook(b)})}}
 // ---- agarrar, esticar e estourar igual balão (POF!) — sem sangue: só fumaça, faíscas e confete ----
 const GRB=[],POF=[];
 function lmGrabbing(e){return GRB.some(g=>g.v===e)}
-function lmGrab(v,mon,done,hold){if(lmGrabbing(v)){return}const g={v,mon,t:0,done,pop:false,hold:!!hold,q:0,d0:hold?me.hands[0].distanceTo(me.hands[1]):0,cam:cam3,L:new THREE.PointLight('#bfefff',1.6,4.5,2)};scene.add(g.L);GRB.push(g);
+function lmGrab(v,mon,done,hold){if(lmGrabbing(v)){return}if(hold)LMG.fT=0;const g={v,mon,t:0,done,pop:false,hold:!!hold,q:0,d0:hold?me.hands[0].distanceTo(me.hands[1]):0,cam:cam3,L:new THREE.PointLight('#bfefff',1.6,4.5,2)};scene.add(g.L);GRB.push(g);
  if(mon&&!hold){const a=Math.atan2(-(v.pos.x-mon.pos.x),-(v.pos.z-mon.pos.z));mon.yaw=a;if(mon===me)yaw=a;v.yaw=a+Math.PI;if(v===me)yaw=a+Math.PI}
  if(v===me){LMV.stun=Math.max(LMV.stun,2.3);H2.forEach(h=>h.a=null);if(!cam3){cam3=true;me.m.torso.visible=true}}
  if(v.bot)v.bot.stun=Math.max(v.bot.stun,hold?9:2.3);if(hold)lmPull(0);if(mon&&mon.bot)mon.bot.stun=Math.max(mon.bot.stun,1.7);growl()}
-function lmPull(q){let el=$('pull');if(!el){el=document.createElement('div');el.id='pull';el.innerHTML='<b>PUXE · AFASTE AS MÃOS 🤲</b><i><u></u></i>';document.body.appendChild(el);
+function lmPull(q){let el=$('pull');if(!el){el=document.createElement('div');el.id='pull';el.innerHTML='<b>'+(PC?'SEGURE OS 2 BOTÕES DO MOUSE 🖱️':'PUXE · AFASTE AS MÃOS 🤲')+'</b><i><u></u></i>';document.body.appendChild(el);
   const st=document.createElement('style');st.textContent='#pull{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:30;text-align:center;font:700 13px Orbitron,monospace;color:#ffd1e8;text-shadow:0 0 8px #ff2e7a;pointer-events:none}#pull i{display:block;width:220px;height:14px;margin:6px auto 0;border:2px solid #ff8cc6;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}#pull u{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8cc6,#ff2e7a)}#pull.max u{animation:pb .12s infinite alternate}@keyframes pb{to{filter:brightness(1.8)}}';document.head.appendChild(st)}
  if(q<0){el.style.display='none';return}el.style.display='block';el.querySelector('u').style.width=Math.round(q*100)+'%';el.classList.toggle('max',q>0.8)}
 function popSnd(){if(!AC||!CFG.sfx)return;const t=AC.currentTime,n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*0.35,AC.sampleRate),d=b.getChannelData(0);
@@ -776,7 +803,8 @@ function lmGrabTick(dt){
    if(g.hold){// eu seguro com as 2 mãos: afastar as mãos estica (e sozinho vai esticando devagar)
     const h0=me.hands[0],h1=me.hands[1];v.pos.lerp(_gS.copy(h0).add(h1).multiplyScalar(0.5).addScaledVector(UP,-0.12*sc),Math.min(1,dt*12));if(v.vel)v.vel.set(0,0,0);
     v.hands[0].copy(h0);v.hands[1].copy(h1);if(v.bot)v.bot.stun=5;
-    g.q=Math.max(g.q,Math.min(1,Math.max((h0.distanceTo(h1)-g.d0)/0.85,(g.t-0.6)/3.5)));q=g.q;lmPull(q)}
+    const both=PC&&MS[0].act&&MS[1].act;if(both)g.pq=(g.pq||0)+dt*0.6;g.q=Math.max(g.q,Math.min(1,Math.max((h0.distanceTo(h1)-g.d0)/0.85,(g.t-0.6)/(PC?7:3.5),g.pq||0)));q=g.q;lmPull(q);
+    {const B2=basis(yaw),mid=_gS.copy(h0).add(h1).multiplyScalar(0.5);for(let k=0;k<2;k++)v.hands[k].copy(mid).addScaledVector(B2.r,(k?1:-1)*(0.3+1.4*q)*sc)}}
    else{// o monstro segura na frente dele, levantado
     const fw=M?basis(M.yaw).f:new V(0,0,-1);const hold=M?M.pos.clone().addScaledVector(fw,0.75*ms).addScaledVector(UP,0.35*ms):v.pos.clone();
     v.pos.lerp(hold,Math.min(1,dt*(g.t<0.35?10:6)));if(v.vel)v.vel.set(0,0,0);if(v===me)LMV.stun=Math.max(LMV.stun,0.5);
@@ -857,7 +885,7 @@ function lmTick(dt){if(!me)return;if(world==='b'){baseTick(dt);lmHud(dt);return}
  TERM=(LMV.boost>0?1.5:1)*(LMV.slow>0?0.55:1);
  if(lmFrozen()&&LMG.mSpawn){me.pos.x=LMG.mSpawn.x;me.pos.z=LMG.mSpawn.z;me.pos.y=Math.max(me.pos.y,GH(me.pos.x,me.pos.z)+0.5*SC)}
  for(const b of LMB)lmBotStep(b,dt);
- lmCatchTick(dt);lmGrabTick(dt);
+ if(LMG.fT>0)LMG.fT-=dt;lmCatchTick(dt);lmGrabTick(dt);
  let nd=99;if(!LMG.mon)for(const p of lmPlayers())if(p.mon){const d=p.e.pos.distanceTo(me.pos);if(d<nd)nd=d}LMG.near=nd;
  if(nd<9&&LMG.ph==='caca'&&(LMG.beatT-=dt)<=0){LMG.beatT=0.35+nd/9*0.6;tone([62,55],'sine',0.12,0.16,0.13)}
  lmFxTick(dt);lmMarks();lmLight();lmRadar();lmHud(dt)}
@@ -1467,7 +1495,7 @@ function begin(){P.n=clean($('nm').value.trim()||P.n);saveP();
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}ambStart();lmStart();
  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
 $('play').onclick=begin;
-window._g=()=>({scene,pose,basis,CFG,yaw:()=>yaw,cam,AC:()=>AC,R3,me,ents,H2,BOX,send,remote,LMG,LMV,LM,lmBots:()=>LMB,BASE,GRB,lmCaught,lmBotLook,lmSetMe,setCam:v=>{cam3=v;me.m.torso.visible=v},HALF:()=>HALF,yawSet:v=>{yaw=v},pitchSet:v=>{pitch=v},world:()=>world,GH:(x,z)=>GH(x,z),groundUnder});
+window._g=()=>({scene,pose,basis,CFG,yaw:()=>yaw,cam,AC:()=>AC,R3,me,ents,H2,BOX,send,remote,LMG,LMV,LM,lmBots:()=>LMB,BASE,GRB,lmCaught,MS,pcGrab,PC,lmBotLook,lmSetMe,setCam:v=>{cam3=v;me.m.torso.visible=v},HALF:()=>HALF,yawSet:v=>{yaw=v},pitchSet:v=>{pitch=v},world:()=>world,GH:(x,z)=>GH(x,z),groundUnder});
 buildMenu();
 {let go='b';try{go=sessionStorage.getItem('lm-go')||'b'}catch(_){}LM_GO=go==='v'||go==='l'?go:'b';begin()}
 // o celular só deixa tocar som e ficar em tela cheia depois do primeiro toque
@@ -1475,5 +1503,10 @@ addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.w
 requestAnimationFrame(frame);
 }
 </script>
+<div id="pcLock" class="hide"><b>CLIQUE PRA JOGAR</b><span>🖱️ MOUSE · olhar<br>🖱️ SEGURE O BOTÃO ESQUERDO / DIREITO e mexa o mouse · mão esquerda / direita<br>(puxe o mouse pra trás pra andar · empurre pra frente pra apertar botões)<br>⌨️ F · agarrar (monstro) &nbsp;·&nbsp; SEGURE OS 2 BOTÕES · esticar<br>⌨️ ESPAÇO · pular &nbsp;·&nbsp; 1 a 5 · itens &nbsp;·&nbsp; ENTER · chat &nbsp;·&nbsp; ESC · soltar o mouse</span></div><div id="pcDot" class="hide"></div>
+<style>#pcLock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(3,7,11,.62);cursor:pointer;font-family:Orbitron,monospace;text-align:center}
+#pcLock b{font-size:34px;color:#e8fbff;text-shadow:0 0 18px #19e6ff;letter-spacing:2px}#pcLock span{font:16px/1.9 'Share Tech Mono',monospace;color:#bfe9f5;max-width:760px}
+#pcDot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#e8fbff;box-shadow:0 0 6px #19e6ff;z-index:20;pointer-events:none}
+#pcLock.hide,#pcDot.hide{display:none}</style>
 </body>
 </html>
