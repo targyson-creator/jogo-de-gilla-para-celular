@@ -399,7 +399,8 @@ if(PC){document.documentElement.classList.add('pc');looked=true;
  addEventListener('blur',()=>{for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0});
  addEventListener('contextmenu',e=>e.preventDefault());
  addEventListener('mousemove',e=>{if(!pcLocked())return;const sv=CFG.sens/100,dx=e.movementX||0,dy=e.movementY||0;
-  if(MS[0].act||MS[1].act){for(const m of MS)if(m.act){m.x+=dx*0.0065;m.y+=dy*0.0065;const l=Math.hypot(m.x,m.y);if(l>1){m.x/=l;m.y/=l}}}
+  // segurando o botão esquerdo do mouse, o mouse sempre gira a câmera (mesmo andando com X/C)
+  if(!MB[0]&&(MS[0].act||MS[1].act)){for(const m of MS)if(m.act){m.x+=dx*0.0065;m.y+=dy*0.0065;const l=Math.hypot(m.x,m.y);if(l>1){m.x/=l;m.y/=l}}}
   else{yaw-=dx*0.0026*sv;pitch=Math.max(-1.3,Math.min(1.1,pitch-dy*0.0022*sv))}});
  document.addEventListener('pointerlockchange',()=>{if(!pcLocked()){for(const m of MS){m.act=0;m.x=m.y=0}MB[0]=MB[1]=0}pcUI()});
  addEventListener('keydown',e=>{if(!started||e.target.tagName==='INPUT')return;
@@ -639,7 +640,7 @@ function buildMenu(){
    Um jogador é sorteado pra ser o monstro. Quem é pego vira monstro também.
    Os humanos ganham se alguém sobreviver até o tempo acabar. Sozinho, os outros jogadores são do computador (bots).
    Online: o jogador com o menor id manda o relógio da rodada; cada humano vê sozinho se foi pego (fica justo pra quem está com internet lenta). */
-const LM_VER='13.9';let LM_GO='b';
+const LM_VER='14.0';let LM_GO='b';
 const LM_MAPS=[
  {w:'v',n:'VALE DO MONGH · NOITE',css:'m-vale wide',d:'Floresta realista feita no Blender, de noite: árvore gigante com casinha, cabana de troncos, lago e pedras. Monstro: A SOMBRA.'},
  {w:'l',n:'LABORATÓRIO',css:'m-lab',d:'Corredores de metal, tubos de vidro e luz vermelha de alarme.',soon:true}];
@@ -1507,7 +1508,7 @@ addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.w
 requestAnimationFrame(frame);
 }
 </script>
-<div id="pcLock" class="hide"><b>CLIQUE PRA JOGAR</b><span>🖱️ MOUSE · olhar<br>⌨️ SEGURE X / C e mexa o mouse · mão esquerda / direita<br>(puxe o mouse pra trás pra andar · empurre pra frente pra apertar botões)<br>⌨️ F · agarrar (monstro) &nbsp;·&nbsp; 🖱️ SEGURE OS 2 BOTÕES DO MOUSE · esticar<br>⌨️ ESPAÇO · pular &nbsp;·&nbsp; 1 a 5 · itens &nbsp;·&nbsp; ENTER · chat &nbsp;·&nbsp; ESC · soltar o mouse</span></div><div id="pcDot" class="hide"></div>
+<div id="pcLock" class="hide"><b>CLIQUE PRA JOGAR</b><span>🖱️ MOUSE · olhar<br>⌨️ SEGURE X / C e mexa o mouse · mão esquerda / direita<br>🖱️ SEGURE O BOTÃO ESQUERDO · girar a câmera mesmo andando<br>(puxe o mouse pra trás pra andar · empurre pra frente pra apertar botões)<br>⌨️ F · agarrar (monstro) &nbsp;·&nbsp; 🖱️ SEGURE OS 2 BOTÕES DO MOUSE · esticar<br>⌨️ ESPAÇO · pular &nbsp;·&nbsp; 1 a 5 · itens &nbsp;·&nbsp; ENTER · chat &nbsp;·&nbsp; ESC · soltar o mouse</span></div><div id="pcDot" class="hide"></div>
 <style>#pcLock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(3,7,11,.62);cursor:pointer;font-family:Orbitron,monospace;text-align:center}
 #pcLock b{font-size:34px;color:#e8fbff;text-shadow:0 0 18px #19e6ff;letter-spacing:2px}#pcLock span{font:16px/1.9 'Share Tech Mono',monospace;color:#bfe9f5;max-width:760px}
 #pcDot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#e8fbff;box-shadow:0 0 6px #19e6ff;z-index:20;pointer-events:none}
