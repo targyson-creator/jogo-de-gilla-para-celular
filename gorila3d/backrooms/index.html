@@ -608,7 +608,7 @@ function buildMenu(){
    Um jogador é sorteado pra ser o monstro. Quem é pego vira monstro também.
    Os humanos ganham se alguém sobreviver até o tempo acabar. Sozinho, os outros jogadores são do computador (bots).
    Online: o jogador com o menor id manda o relógio da rodada; cada humano vê sozinho se foi pego (fica justo pra quem está com internet lenta). */
-const LM_VER='13.4';let LM_GO='b';
+const LM_VER='13.5';let LM_GO='b';
 const LM_MAPS=[
  {w:'v',n:'VALE DO MONGH · NOITE',css:'m-vale wide',d:'Floresta realista feita no Blender, de noite: árvore gigante com casinha, cabana de troncos, lago e pedras. Monstro: A SOMBRA.'},
  {w:'l',n:'LABORATÓRIO',css:'m-lab',d:'Corredores de metal, tubos de vidro e luz vermelha de alarme.',soon:true}];
@@ -736,19 +736,25 @@ function lmTouch(m,p,ms){const R=0.55+0.42*ms;if(m.pos.distanceTo(p)<R)return tr
 function lmCaught(byId,byName){if(LMG.inv>0)return;if(LMG.shield){LMG.shield=false;LMG.inv=2;lmToast('🛡️ O ESCUDO TE SALVOU!');tone([900,600],'square',0.2,0.1);lmItemsUI();return}
  LMG.by=[byId,LMG.rid];LMG.inv=3;LMV.boost=0;const M=LMB.find(b=>b.bot.id===byId)||remote.get(byId)||[...remote.values()].find(r=>r.gi===byId)||null;lmToast((byName?byName+' TE AGARROU!':'TE AGARRARAM!'),1);
  lmGrab(me,M,()=>{if(LMG.ph==='lobby'||LMG.ph==='esconder')return me;lmSetMe(true);lmToast('AGORA VOCÊ É MONSTRO',1);return me})}
-function lmCatchTick(dt){if(LMG.ph!=='caca')return;if(LMG.inv>0)LMG.inv-=dt;if(lmGrabbing(me))return;
+function lmCatchTick(dt){if(LMG.hintT>0)LMG.hintT-=dt;if(LMG.ph!=='caca')return;if(LMG.inv>0)LMG.inv-=dt;if(lmGrabbing(me))return;
  if(!LMG.mon){LMG.aliveT+=dt;if(LMG.aliveT>=10){LMG.aliveT-=10;LM.coins++;lmSave()}
   for(const r of remote.values())if(r.o.k<=-3&&lmTouch(r,me.pos,r.sc||LM_MSC)){lmCaught(r.gi,r.o.n);break}
   if(!LMG.mon)for(const b of LMB)if(b.bot.mon&&b.bot.stun<=0&&lmTouch(b,me.pos,b.sc)){lmCaught(b.bot.id,b.o.n);break}}
- else for(const b of LMB)if(!b.bot.mon&&!lmGrabbing(b)&&lmTouch(me,b.pos,SC)){b.bot.mon=true;lmGrab(b,me,()=>lmBotLook(b));LM.coins+=10;LM.caught++;lmSave();lmToast('VOCÊ PEGOU '+b.o.n+'! +10 🪙',1);coin()}
+ else if(!GRB.some(g=>g.hold))for(const b of LMB){if(b.bot.mon||lmGrabbing(b))continue;const parts=[b.pos,b.hands[0],b.hands[1]],R=0.42+0.12*SC;
+  const n=me.hands.filter(h=>parts.some(p=>h.distanceTo(p)<R)).length;
+  if(n>=2){b.bot.mon=true;lmGrab(b,me,()=>lmBotLook(b),true);LM.coins+=10;LM.caught++;lmSave();lmToast('SEGUROU '+b.o.n+'! AGORA PUXE! 🤲',1);coin();break}
+  if(n===1||lmTouch(me,b.pos,SC)){b.bot.slow=Math.max(b.bot.slow,0.5);if(!(LMG.hintT>0)){LMG.hintT=2.5;lmToast('SEGURE COM AS 2 MÃOS! 🤲')}}}
  for(const m of LMB)if(m.bot.mon&&m.bot.stun<=0)for(const b of LMB)if(!b.bot.mon&&!lmGrabbing(m)&&lmTouch(m,b.pos,m.sc)){b.bot.mon=true;lmGrab(b,m,()=>{toast(b.o.n+' VIROU MONSTRO');return lmBotLook(b)})}}
 // ---- agarrar, esticar e estourar igual balão (POF!) — sem sangue: só fumaça, faíscas e confete ----
 const GRB=[],POF=[];
 function lmGrabbing(e){return GRB.some(g=>g.v===e)}
-function lmGrab(v,mon,done){if(lmGrabbing(v)){return}const g={v,mon,t:0,done,pop:false,cam:cam3,L:new THREE.PointLight('#bfefff',1.6,4.5,2)};scene.add(g.L);GRB.push(g);
- if(mon){const a=Math.atan2(-(v.pos.x-mon.pos.x),-(v.pos.z-mon.pos.z));mon.yaw=a;if(mon===me)yaw=a;v.yaw=a+Math.PI;if(v===me)yaw=a+Math.PI}
+function lmGrab(v,mon,done,hold){if(lmGrabbing(v)){return}const g={v,mon,t:0,done,pop:false,hold:!!hold,q:0,d0:hold?me.hands[0].distanceTo(me.hands[1]):0,cam:cam3,L:new THREE.PointLight('#bfefff',1.6,4.5,2)};scene.add(g.L);GRB.push(g);
+ if(mon&&!hold){const a=Math.atan2(-(v.pos.x-mon.pos.x),-(v.pos.z-mon.pos.z));mon.yaw=a;if(mon===me)yaw=a;v.yaw=a+Math.PI;if(v===me)yaw=a+Math.PI}
  if(v===me){LMV.stun=Math.max(LMV.stun,2.3);H2.forEach(h=>h.a=null);if(!cam3){cam3=true;me.m.torso.visible=true}}
- if(v.bot)v.bot.stun=Math.max(v.bot.stun,2.3);if(mon&&mon.bot)mon.bot.stun=Math.max(mon.bot.stun,1.7);growl()}
+ if(v.bot)v.bot.stun=Math.max(v.bot.stun,hold?9:2.3);if(hold)lmPull(0);if(mon&&mon.bot)mon.bot.stun=Math.max(mon.bot.stun,1.7);growl()}
+function lmPull(q){let el=$('pull');if(!el){el=document.createElement('div');el.id='pull';el.innerHTML='<b>PUXE · AFASTE AS MÃOS 🤲</b><i><u></u></i>';document.body.appendChild(el);
+  const st=document.createElement('style');st.textContent='#pull{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:30;text-align:center;font:700 13px Orbitron,monospace;color:#ffd1e8;text-shadow:0 0 8px #ff2e7a;pointer-events:none}#pull i{display:block;width:220px;height:14px;margin:6px auto 0;border:2px solid #ff8cc6;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}#pull u{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8cc6,#ff2e7a)}#pull.max u{animation:pb .12s infinite alternate}@keyframes pb{to{filter:brightness(1.8)}}';document.head.appendChild(st)}
+ if(q<0){el.style.display='none';return}el.style.display='block';el.querySelector('u').style.width=Math.round(q*100)+'%';el.classList.toggle('max',q>0.8)}
 function popSnd(){if(!AC||!CFG.sfx)return;const t=AC.currentTime,n=AC.createBufferSource(),b=AC.createBuffer(1,AC.sampleRate*0.35,AC.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++){const k=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-k,4)}n.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(200,t+0.3);
  const g=AC.createGain();g.gain.value=0.9;n.connect(f).connect(g).connect(AC.destination);n.start();
@@ -757,24 +763,32 @@ function popSnd(){if(!AC||!CFG.sfx)return;const t=AC.currentTime,n=AC.createBuff
 function stretchSnd(){if(!AC||!CFG.sfx)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(700,t+1.1);
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.1);g.gain.setValueAtTime(0.12,t+1);g.gain.exponentialRampToValueAtTime(0.0001,t+1.15);const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=600;f.Q.value=2;o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+1.2)}
 const POF_SM=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.5,'rgba(230,235,240,.6)');g.addColorStop(1,'rgba(200,210,220,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
-const POF_CF=['#19e6ff','#ff2e4d','#ffd34a','#7dff5a','#ffffff','#c77dff'];
-function pofFx(p,sc){sc=sc||1;popSnd();lmRing(p,'#ffffff',2.6*sc);
- for(let i=0;i<16;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:POF_SM,transparent:true,depthWrite:false,opacity:0.9,color:'#e8eef4'}));s.position.copy(p);scene.add(s);
+const POF_CF=['#ff5fa2','#ff8cc6','#ffc2df','#ff2e7a','#ffffff','#ffd1e8','#e0407f'];
+function pofFx(p,sc){sc=sc||1;popSnd();lmRing(p,'#ff8cc6',3*sc);
+ for(let i=0;i<16;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:POF_SM,transparent:true,depthWrite:false,opacity:0.9,color:'#ffd6ea'}));s.position.copy(p);scene.add(s);
   const a=Math.random()*6.28,e=(Math.random()-.3)*1.2;POF.push({o:s,v:new V(Math.cos(a)*Math.cos(e),Math.sin(e)+0.3,Math.sin(a)*Math.cos(e)).multiplyScalar((1.5+Math.random()*2)*sc),t:0,life:0.9+Math.random()*0.5,smoke:1,s0:(0.4+Math.random()*0.5)*sc})}
  for(let i=0;i<(CFG.gfx===0?24:50);i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(0.07,0.11),new THREE.MeshBasicMaterial({color:POF_CF[i%POF_CF.length],side:THREE.DoubleSide,transparent:true}));m.position.copy(p);scene.add(m);
   const a=Math.random()*6.28,e=Math.random()*1.3;POF.push({o:m,v:new V(Math.cos(a)*Math.cos(e),Math.sin(e)+0.4,Math.sin(a)*Math.cos(e)).multiplyScalar((3+Math.random()*4)*sc),r:new V(Math.random()*12,Math.random()*12,0),t:0,life:2+Math.random()})}
- const fl=new THREE.PointLight('#ffffff',3,8*sc,2);fl.position.copy(p);scene.add(fl);POF.push({o:fl,v:new V(),t:0,life:0.25,light:1})}
+ const fl=new THREE.PointLight('#ff8cc6',3.5,9*sc,2);fl.position.copy(p);scene.add(fl);POF.push({o:fl,v:new V(),t:0,life:0.25,light:1})}
 function lmGrabTick(dt){
  for(let i=GRB.length-1;i>=0;i--){const g=GRB[i],v=g.v,M=g.mon;g.t+=dt;const sc=v.sc||1,ms=M?(M.sc||1):1;
-  if(!g.pop){// segura na frente do monstro, levantado
-   const fw=M?basis(M.yaw).f:new V(0,0,-1);const hold=M?M.pos.clone().addScaledVector(fw,0.75*ms).addScaledVector(UP,0.35*ms):v.pos.clone();
-   v.pos.lerp(hold,Math.min(1,dt*(g.t<0.35?10:6)));if(v.vel)v.vel.set(0,0,0);if(v===me)LMV.stun=Math.max(LMV.stun,0.5);
-   // estica: braços pra fora, corpo comprido e fininho, tremendo
-   const s=Math.min(1,Math.max(0,(g.t-0.3)/1.1)),q=s*s*(3-2*s),w=Math.sin(g.t*38)*0.06*q;v.sq=q+w;
-   const B=basis(v.yaw);for(let k=0;k<2;k++){const sd=k?1:-1;v.hands[k].copy(v.pos).addScaledVector(B.r,sd*(0.45+1.7*q)*sc).addScaledVector(UP,(0.1+0.15*q)*sc+w)}g.L.position.copy(v.pos).addScaledVector(UP,0.6);
-   if(M&&M!==me)for(let k=0;k<2;k++)M.hands[k].lerp(v.hands[k],Math.min(1,dt*12));
-   if(g.t>0.3&&!g.snd){g.snd=1;stretchSnd()}
-   if(g.t>=1.45){g.pop=true;scene.remove(g.L);v.sq=0;v.m.g.visible=false;if(v.m.mg&&v.m.mg.g)v.m.mg.g.visible=false;v.m.torso.visible=false;v.m.fists.forEach(f=>f.visible=false);pofFx(v.pos.clone(),Math.max(sc,1));if(v===me)lmToast('💥 POF!',1)}}
+  if(!g.pop){let q;
+   if(g.hold){// eu seguro com as 2 mãos: afastar as mãos estica (e sozinho vai esticando devagar)
+    const h0=me.hands[0],h1=me.hands[1];v.pos.lerp(_gS.copy(h0).add(h1).multiplyScalar(0.5).addScaledVector(UP,-0.12*sc),Math.min(1,dt*12));if(v.vel)v.vel.set(0,0,0);
+    v.hands[0].copy(h0);v.hands[1].copy(h1);if(v.bot)v.bot.stun=5;
+    g.q=Math.max(g.q,Math.min(1,Math.max((h0.distanceTo(h1)-g.d0)/0.85,(g.t-0.6)/3.5)));q=g.q;lmPull(q)}
+   else{// o monstro segura na frente dele, levantado
+    const fw=M?basis(M.yaw).f:new V(0,0,-1);const hold=M?M.pos.clone().addScaledVector(fw,0.75*ms).addScaledVector(UP,0.35*ms):v.pos.clone();
+    v.pos.lerp(hold,Math.min(1,dt*(g.t<0.35?10:6)));if(v.vel)v.vel.set(0,0,0);if(v===me)LMV.stun=Math.max(LMV.stun,0.5);
+    const s=Math.min(1,Math.max(0,(g.t-0.3)/1.1));q=s*s*(3-2*s);
+    const B=basis(v.yaw);for(let k=0;k<2;k++){const sd=k?1:-1;v.hands[k].copy(v.pos).addScaledVector(B.r,sd*(0.45+1.7*q)*sc).addScaledVector(UP,(0.1+0.15*q)*sc)}
+    if(M&&M!==me)for(let k=0;k<2;k++)M.hands[k].lerp(v.hands[k],Math.min(1,dt*12))}
+   const w=Math.sin(g.t*(30+30*q))*0.06*q;v.sq=q+w;
+   // brilho rosa-chiclete: mais forte perto do limite
+   g.L.position.copy(v.pos).addScaledVector(UP,0.6);g.L.color.setRGB(1,1-0.6*q,1-0.3*q);g.L.intensity=1.4+2.6*q*q*(q>0.8?1+0.6*Math.sin(g.t*40):1);
+   if(!g.snd&&q>0.05){g.snd=1;stretchSnd()}
+   if(g.hold&&q>0.35&&!g.s2){g.s2=1;stretchSnd()}if(g.hold&&q>0.7&&!g.s3){g.s3=1;stretchSnd()}
+   if(g.hold?q>=1:g.t>=1.45){g.pop=true;g.t=1.45;lmPull(-1);scene.remove(g.L);v.sq=0;v.m.g.visible=false;if(v.m.mg&&v.m.mg.g)v.m.mg.g.visible=false;v.m.torso.visible=false;v.m.fists.forEach(f=>f.visible=false);pofFx(v.pos.clone(),Math.max(sc,1));if(v===me)lmToast('💥 POF!',1)}}
   else if(g.t>=2.05){GRB.splice(i,1);v.sq=0;const n=g.done&&g.done()||v;const show=e=>{if(!e||!e.m)return;e.m.g.visible=true;if(e.m.mg&&e.m.mg.g)e.m.mg.g.visible=true;e.m.fists.forEach(f=>f.visible=true);e.m.torso.visible=e!==me||cam3};
    show(n);show(v);if(v===me&&!g.cam){cam3=false;me.m.torso.visible=false}}}
  for(let i=POF.length-1;i>=0;i--){const f=POF[i];f.t+=dt;const k=f.t/f.life;
