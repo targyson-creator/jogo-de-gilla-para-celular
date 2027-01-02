@@ -1,0 +1,7 @@
+Mapas do Gatolândia refeitos no Blender.
+planta.js  -> abre o jogo e tira a "planta" do mapa (cada caixa e peça parada) -> X_lay.json
+kit.py     -> peças do Blender (caixa com quina redonda, cilindro, folha...), texturas, luz assada (Cycles) e exportação GLB
+tex2.py    -> texturas novas (pastilha, asfalto, tecido, caixote, folha...)
+salas.py   -> Salas Amarelas: monta tudo realista no mesmo lugar do jogo e gera refeito/s.js
+repost.py  -> refaz o brilho da luz assada sem assar de novo
+No jogo: rwLoad() esconde as peças antigas e põe o modelo novo; colisão e coisas que mexem continuam iguais.
