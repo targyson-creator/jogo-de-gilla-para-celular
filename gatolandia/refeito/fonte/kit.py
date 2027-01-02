@@ -147,7 +147,7 @@ def bake_lm(objs,res=2048,spp=48,sky=(0.2,0.2,0.2),gnd=(0.05,0.05,0.05),sun=None
     nt.links.new(tc.outputs['Generated'],sp.inputs[0]);nt.links.new(sp.outputs[2],mr.inputs[0]);nt.links.new(mr.outputs[0],mx.inputs[0]);nt.links.new(mx.outputs[2],bg.inputs[0])
     if sun:
         col,energy,dirg=sun;d=bpy.data.lights.new('sol','SUN');d.color=col;d.energy=energy;d.angle=math.radians(2)
-        ob=bpy.data.objects.new('sol',d);sc.collection.objects.link(ob);v=Vector((dirg[0],-dirg[2],dirg[1]));ob.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler()
+        ob=bpy.data.objects.new('sol',d);sc.collection.objects.link(ob);v=Vector((dirg[0],-dirg[2],dirg[1]));ob.rotation_euler=v.to_track_quat('-Z','Y').to_euler()
     for o in sc.objects:o.select_set(False)
     for o in rec:
         o.data.uv_layers.new(name='lm');o.data.uv_layers.active=o.data.uv_layers['lm'];o.select_set(True)

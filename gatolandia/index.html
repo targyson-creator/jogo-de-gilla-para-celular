@@ -4761,7 +4761,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   const wide=W>H*1.1,cd=P.s===1||P.s===4?3.3:2.2,hw=cd*Math.tan(cam.fov*Math.PI/360)*cam.aspect;cam.position.set(wide?-0.58*hw:0,50.5,wide?cd:(P.s===1||P.s===4?4.6:3.4));cam.rotation.set(-0.05,0,0)}
  if(started)motesTick(dt,now);vrRender();sticks();requestAnimationFrame(frame)}
 /* ---------- Mapas refeitos no Blender: troca as peças paradas do mapa pelo modelo realista (a colisão e as coisas que mexem continuam) ---------- */
-const RW_MAPAS='s';let RW_C=null;
+const RW_MAPAS='sh';let RW_C=null;
 function rwKey(o,p){const g=o.geometry,m=Array.isArray(o.material)?o.material[0]:o.material;p.setFromMatrixPosition(o.matrixWorld);
  return (o.isInstancedMesh?'I'+o.count:'')+g.type+'|'+(g.attributes.position?g.attributes.position.count:0)+'|'+p.x.toFixed(2)+','+p.y.toFixed(2)+','+p.z.toFixed(2)+'|'+(m&&m.color?m.color.getHexString():'')}
 function rwCands(){const out=[],p=new V();scene.updateMatrixWorld(true);scene.traverse(o=>{if(o.isMesh&&o.geometry)out.push([o,rwKey(o,p)])});return out}

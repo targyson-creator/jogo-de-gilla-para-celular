@@ -5,3 +5,5 @@ tex2.py    -> texturas novas (pastilha, asfalto, tecido, caixote, folha...)
 salas.py   -> Salas Amarelas: monta tudo realista no mesmo lugar do jogo e gera refeito/s.js
 repost.py  -> refaz o brilho da luz assada sem assar de novo
 No jogo: rwLoad() esconde as peças antigas e põe o modelo novo; colisão e coisas que mexem continuam iguais.
+hamster.py -> Caixa de Hamster: gera refeito/h.js
+tex3.py    -> texturas do hamster (serragem, plástico, telha, céu)
